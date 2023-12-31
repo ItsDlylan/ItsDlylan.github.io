@@ -702,3 +702,10 @@ textarea {
   to {
     opacity: 0;
     top: 27px; } }
+
+
+.post-list-item{ 
+  font-size: 2rem;
+  padding: 1.5rem;
+  list-style: auto !important;
+}
