@@ -12,7 +12,7 @@ const wide = road(post.slug, 200, 44, 0.4), tall = road(post.slug, 76, 40, 0.38)
 <Base post={post} themeColor="#050505">
   <div class="dark">
     <header>
-      <a href={`${rootOf(Astro.url)}/`}>{site.name}</a>
+      <nav><a href={`${rootOf(Astro.url)}/`}>{site.name}</a><a href={`${rootOf(Astro.url)}/#hire`}>Hire me</a></nav>
       <h1>{post.title}</h1><p>{fmt(post.date)}, {post.minutes} min read{post.draft && ', draft'}</p>
       {[['wide', wide], ['tall', tall]].map(([k, a]: any) => <div class:list={['pic', k]} aria-hidden="true"><pre class="art">{a.text}</pre><pre class="art paint">{a.paint}</pre></div>)}
     </header>
@@ -20,7 +20,7 @@ const wide = road(post.slug, 200, 44, 0.4), tall = road(post.slug, 76, 40, 0.38)
   </div>
 </Base>
 <style>
-  header { padding: 14px clamp(16px, 3vw, 40px) 0; border-bottom: 1px dashed #6b695f; overflow: hidden } header a { display: inline-block; padding: 10px 0; text-decoration: none; font-weight: 500 } h1 { font-size: clamp(27px, 4.2vw, 60px); line-height: 1.08; letter-spacing: -.045em; font-weight: 700; max-width: 21em; margin-top: clamp(14px, 3vw, 34px) } p { color: var(--dim); margin-top: 14px }
+  header { padding: 14px clamp(16px, 3vw, 40px) 0; border-bottom: 1px dashed #6b695f; overflow: hidden } nav { display: flex; justify-content: space-between } nav a + a { color: var(--accent); text-decoration: underline; text-underline-offset: 4px } header a { display: inline-block; padding: 10px 0; text-decoration: none; font-weight: 500 } h1 { font-size: clamp(27px, 4.2vw, 60px); line-height: 1.08; letter-spacing: -.045em; font-weight: 700; max-width: 21em; margin-top: clamp(14px, 3vw, 34px) } p { color: var(--dim); margin-top: 14px }
   .pic { position: relative; margin: 6px calc(-1 * clamp(16px, 3vw, 40px)) 0 } .pic .art { font-size: calc(100vw / 119.8) } .tall .art { font-size: calc(100vw / 45.5) } .pic .paint { position: absolute; inset: 0; color: var(--accent) } .tall { display: none } @media (max-width: 720px) { .wide { display: none } .tall { display: block } }
   main :global(.prose) { font-family: 'Geist Sans', sans-serif }
 </style>

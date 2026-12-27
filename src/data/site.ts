@@ -19,6 +19,19 @@ export const site = {
   ],
 };
 
+/** The Hire me section. Every skill points at something people can go and look at. */
+export const hire = {
+  text: 'Tell me what you’re building and where you’re stuck.',
+  /** Add an address here to show an Email me button. It will be public. */
+  email: '',
+  skills: [
+    { name: 'Full-stack web apps', what: 'Laravel, Inertia, React and TypeScript', proof: 'TCG Elevate', href: 'https://tcgelevate.com' },
+    { name: 'AI agent tooling', what: 'Agents in their own worktrees that test their work in a browser', proof: 'Urðr', href: 'https://urdr.ai' },
+    { name: 'Postgres at scale', what: 'Weekly partitions for a table that grows by 147,000 rows a day', proof: 'How I did it', post: 'postgres-price-partitions' },
+    { name: 'Mac and desktop apps', what: 'Swift, Electron and Tauri', proof: 'WhisprMute', href: 'https://github.com/ItsDlylan/WhisprMute' },
+  ] as { name: string; what: string; proof: string; href?: string; post?: string }[],
+};
+
 export type Project = { name: string; what: string; stack: string; href?: string };
 export const projects: Project[] = [
   { name: 'Urðr', what: 'Run many coding agents at once on one canvas, each in its own worktree', stack: 'Electron, React, Laravel', href: 'https://urdr.ai' },

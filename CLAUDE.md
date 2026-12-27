@@ -19,7 +19,7 @@ Use the `new-post` skill in `.claude/skills/new-post`.
 ## Where things are
 
 - `src/themes/ascii/`: the live design. `ride.ts` is the 3D road and the conversion to characters, `dash.ts` is the R6 dash.
-- `src/data/site.ts`: name, intro, links, projects and which theme is live.
+- `src/data/site.ts`: name, intro, links, projects, the Hire me section and which theme is live.
 - `src/lib/cards.ts`: link preview and story images.
 
 ## Before pushing
