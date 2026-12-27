@@ -1,7 +1,7 @@
 /** Everything about you that the themes share. Change it here once. */
 export const site = {
-  /** Which theme the live site uses: ride | canvas | beat | foil | log */
-  theme: 'ride',
+  /** Which theme the live site uses: ascii | ride | canvas | beat | foil | log */
+  theme: 'ascii',
   url: 'https://itsdlylan.github.io',
   name: 'Dylan Schwindt',
   description: 'Dylan Schwindt writes about building and shipping software with AI coding agents.',

@@ -17,7 +17,7 @@ export async function getStaticPaths() {
 
 /** Unchanged cards are reused between builds. The key covers everything that can change the picture. */
 const DIR = 'node_modules/.cache/cards';
-const code = Promise.all(['src/lib/cards.ts', 'src/lib/seed.ts', 'src/lib/draw.ts', 'src/data/commits.json', 'src/data/site.ts'].map((f) => readFile(f)));
+const code = Promise.all(['src/lib/cards.ts', 'src/lib/seed.ts', 'src/lib/draw.ts', 'src/lib/ascii.ts', 'src/data/glyphs.json', 'src/data/commits.json', 'src/data/site.ts'].map((f) => readFile(f)));
 
 export const GET: APIRoute<{ post: Post; theme: Theme; format: Format }> = async ({ props: { post, theme, format } }) => {
   const { entry, cover, ...data } = post;

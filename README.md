@@ -10,7 +10,7 @@ npm run new "What I learned this week" code   # or photo, quote, stat
 npm run dev
 ```
 
-Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all five designs, drafts included, and the **Link previews** view shows how the post looks in Messages, WhatsApp, Discord, X and stories. Delete the `draft: true` line and push to `main` to publish.
+Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, drafts included, and the **Link previews** view shows how the post looks in Messages, WhatsApp, Discord, X and stories. Delete the `draft: true` line and push to `main` to publish.
 
 | Card | Shows | Fields |
 | --- | --- | --- |
@@ -24,14 +24,14 @@ Chat apps remember a preview after the first paste, so check the card before you
 
 ## Change the design
 
-Set `theme` in `src/data/site.ts` to `ride`, `canvas`, `beat`, `foil` or `log`. The cards change with it. Your name, intro, links and projects are in the same file.
+Set `theme` in `src/data/site.ts` to `ascii`, `ride`, `canvas`, `beat`, `foil` or `log`. The cards change with it. Your name, intro, links and projects are in the same file.
 
 ## Commands
 
 | Command | Does |
 | --- | --- |
 | `npm run build` | Builds the live site into `dist` |
-| `npm run build:preview` | Builds all five designs into `dist-preview` |
+| `npm run build:preview` | Builds all six designs into `dist-preview` |
 | `npm run check` | Checks that every card exists, has the right size and is small enough |
 | `npm run commits` | Updates the commits shown in Canvas and Log from public repositories |
 

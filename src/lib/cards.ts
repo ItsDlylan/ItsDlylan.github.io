@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import wawoff from 'wawoff2';
 import { fmt, type Post } from './posts';
 import { guilloche, scan, wave } from './draw';
+import { road } from './ascii';
 import { track } from './seed';
 import commits from '../data/commits.json';
 import { site } from '../data/site';
@@ -57,6 +58,16 @@ const ride: Skin = {
       h({ ...abs, left: 52, bottom: story ? 260 : 40, background: '#050505', padding: '8px 14px', marginLeft: -14, fontFamily: 'Martian Mono', fontWeight: 400, fontSize: story ? 30 : 23, letterSpacing: '-0.04em', color: '#f1efe8' }, `${site.name}${kept(p) ? ', ' + kept(p) : ''}`));
   },
 };
+const ascii: Skin = {
+  fonts: [['Geist Mono', 'geist-mono', 700], ['Geist Mono', 'geist-mono', 400]], display: 'Geist Mono', text: 'Geist Mono', weight: 700, lead: 1.04, scale: 1,
+  ink: '#f1efe8', soft: '#b3b0a6', mark: '#ffb800', markInk: '#050505', panel: '#1b1b18', panelInk: '#f1efe8',
+  frame(p, w, hh, story, body) {
+    const cols = story ? 78 : 104, fs = w / cols / 0.6, y = story ? 760 : 236, rows = Math.ceil((hh - y) / (fs * 1.1)), art = road(p.slug, cols, rows, story ? 0.36 : 0.4);
+    const layer = (t: string, color: string) => h({ ...abs, left: 0, top: y, flexDirection: 'column', fontFamily: 'Geist Mono', fontWeight: 700, fontSize: fs, lineHeight: 1.1, color }, ...t.trimEnd().split('\n').map((l) => h({ whiteSpace: 'pre', height: fs * 1.1, flexShrink: 0 }, l.trimEnd() || ' ')));
+    return page(w, hh, '#050505', layer(art.text, '#d3d0c6'), layer(art.paint, '#ffb800'), h({ ...abs, left: 44, top: story ? 230 : 36, width: w - 88, flexDirection: 'column', gap: story ? 30 : 16 }, body),
+      h({ ...abs, left: 30, bottom: story ? 260 : 30, background: '#050505', padding: '6px 14px', fontFamily: 'Geist Mono', fontWeight: 700, fontSize: story ? 34 : 26, color: '#f1efe8' }, `${site.name}${kept(p) ? ', ' + kept(p) : ''}`));
+  },
+};
 const canvas: Skin = {
   fonts: [['Geist Sans', 'geist-sans', 700], ['Geist Mono', 'geist-mono', 400]], display: 'Geist Sans', text: 'Geist Mono', weight: 700, lead: 1, scale: 1,
   ink: '#0c0e0c', soft: '#535a53', mark: '#0b35ff', markInk: '#fff', panel: '#0c0e0c', panelInk: '#e4e6e3',
@@ -100,14 +111,14 @@ const log: Skin = {
       h({ flexDirection: 'column', padding: `${story ? 0 : 10}px ${pad}px` }, ...after.map(row))));
   },
 };
-export const skins = { ride, canvas, beat, foil, log };
+export const skins = { ascii, ride, canvas, beat, foil, log };
 export type Theme = keyof typeof skins;
 
 /* ---------- templates ---------- */
 /** Average character width of each display face, as a share of its size. */
-const wide: Record<Theme, number> = { ride: 0.56, canvas: 0.565, beat: 0.56, foil: 0.43, log: 0.545 };
+const wide: Record<Theme, number> = { ascii: 0.6, ride: 0.56, canvas: 0.565, beat: 0.56, foil: 0.43, log: 0.545 };
 /** Width and height left for the text in each frame: [link preview, story]. */
-const room: Record<Theme, [number, number][]> = { ride: [[1090, 250], [970, 640]], canvas: [[1020, 335], [900, 860]], beat: [[1108, 262], [990, 660]], foil: [[545, 470], [980, 520]], log: [[1120, 330], [1000, 560]] };
+const room: Record<Theme, [number, number][]> = { ascii: [[1112, 200], [992, 520]], ride: [[1090, 250], [970, 640]], canvas: [[1020, 335], [900, 860]], beat: [[1108, 262], [990, 660]], foil: [[545, 470], [980, 520]], log: [[1120, 330], [1000, 560]] };
 /** Largest size at which the words wrap inside the box. */
 function fit(text: string, t: Theme, [w, hh]: [number, number], max: number) {
   const { lead } = skins[t];
@@ -121,11 +132,11 @@ function fit(text: string, t: Theme, [w, hh]: [number, number], max: number) {
 
 function body(p: Post, t: Theme, s: Skin, story: boolean): Node {
   const [rw, rh] = room[t][story ? 1 : 0], big = (text: string, max: number, k = 1, color = s.ink): Node =>
-    h({ fontFamily: s.display, fontWeight: s.weight, fontSize: fit(text, t, [rw, rh * k], max), lineHeight: s.lead, letterSpacing: t === 'foil' ? '-0.01em' : '-0.03em', color }, text);
+    h({ fontFamily: s.display, fontWeight: s.weight, fontSize: fit(text, t, [rw, rh * k], max), lineHeight: s.lead, letterSpacing: t === 'foil' ? '-0.01em' : t === 'ascii' ? '-0.05em' : '-0.03em', color }, text);
   const c = p.card;
   if (c.type === 'quote') return h({ flexDirection: 'column', gap: 18 }, big(c.text, story ? 190 : 150, 0.72), h({ fontFamily: s.text, fontWeight: 400, fontSize: story ? 42 : 32, color: s.soft }, p.title));
   if (c.type === 'stat') return h({ flexDirection: 'column', gap: 10 },
-    h({ fontFamily: s.display, fontWeight: s.weight, fontSize: (story ? 340 : t === 'beat' ? 150 : 190) * s.scale * Math.min(1, 4.5 / c.number.length), lineHeight: 0.95, color: t === 'ride' ? s.mark : s.ink }, c.number), big(c.label, story ? 84 : 54, 0.4));
+    h({ fontFamily: s.display, fontWeight: s.weight, fontSize: (story ? 340 : t === 'beat' ? 150 : t === 'ascii' ? 116 : 190) * s.scale * Math.min(1, 4.5 / c.number.length), lineHeight: 0.95, color: t === 'ride' || t === 'ascii' ? s.mark : s.ink }, c.number), big(c.label, story ? 84 : 54, 0.4));
   if (c.type === 'code') {
     const lines = c.text.trimEnd().split('\n'), longest = Math.max(...lines.map((l) => l.length));
     const W = (t === 'foil' ? (story ? 830 : 720) : story ? 820 : 960), size = Math.min(story ? 40 : 30, (W / longest) * (t === 'ride' ? 1.38 : 1.6));
@@ -143,12 +154,12 @@ function body(p: Post, t: Theme, s: Skin, story: boolean): Node {
 async function photo(p: Post, t: Theme, s: Skin, w: number, hh: number, story: boolean): Promise<Node> {
   const ph = story ? Math.round(hh * 0.6) : hh, pw = story ? w : Math.round(w * 0.5);
   const jpg = await sharp(p.coverPath!).resize(pw, ph, { fit: 'cover', position: 'left top' }).jpeg({ quality: 82 }).toBuffer();
-  const bg = { ride: '#050505', canvas: '#f2f3f1', beat: '#c9c9c4', foil: '#08090a', log: '#eaff00' }[t];
+  const bg = { ascii: '#050505', ride: '#050505', canvas: '#f2f3f1', beat: '#c9c9c4', foil: '#08090a', log: '#eaff00' }[t];
   const tw = story ? w : w - pw, th = story ? hh - ph : hh;
   return h({ width: w, height: hh, background: bg, flexDirection: story ? 'column' : 'row' },
     img(`data:image/jpeg;base64,${jpg.toString('base64')}`, pw, ph),
     h({ width: tw, height: th, padding: story ? '64px 64px 250px' : '48px 44px 42px', flexDirection: 'column', justifyContent: 'space-between' },
-      h({ fontFamily: s.display, fontWeight: s.weight, fontSize: fit(p.title, t, story ? [940, 380] : [505, 450], story ? 104 : 80), lineHeight: s.lead, letterSpacing: t === 'foil' ? '-0.01em' : '-0.03em', color: s.ink }, p.title),
+      h({ fontFamily: s.display, fontWeight: s.weight, fontSize: fit(p.title, t, story ? [940, 380] : [505, 450], story ? 104 : 80), lineHeight: s.lead, letterSpacing: t === 'foil' ? '-0.01em' : t === 'ascii' ? '-0.05em' : '-0.03em', color: s.ink }, p.title),
       h({ justifyContent: 'space-between', fontFamily: s.text, fontWeight: 400, fontSize: story ? 36 : 27, color: s.ink }, h({}, site.name), h({}, kept(p)))));
 }
 

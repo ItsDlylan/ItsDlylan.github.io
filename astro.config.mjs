@@ -1,12 +1,12 @@
 import { defineConfig } from 'astro/config';
 import { readFileSync } from 'node:fs';
 
-const themes = ['ride', 'canvas', 'beat', 'foil', 'log'];
+const themes = ['ascii', 'ride', 'canvas', 'beat', 'foil', 'log'];
 const preview = process.env.PREVIEW === '1';
 const theme = readFileSync('./src/data/site.ts', 'utf8').match(/theme: '(\w+)'/)[1];
 if (!themes.includes(theme)) throw new Error(`Unknown theme "${theme}" in src/data/site.ts`);
 
-/** The live site is one theme at the root. The preview has all five under /v/. Only the themes in use are bundled. */
+/** The live site is one theme at the root. The preview has all of them under /v/. Only the themes in use are bundled. */
 const themeRoutes = {
   name: 'theme-routes',
   hooks: {

@@ -3,7 +3,7 @@
 import { getPosts } from '../lib/posts';
 import { site } from '../data/site';
 const posts = await getPosts();
-const themes = [['ride', 'Ride', '3D scan'], ['canvas', 'Canvas', 'interactive'], ['beat', 'Beat', 'motion and sound'], ['foil', 'Foil', '3D shader'], ['log', 'Log', 'fastest']];
+const themes = [['ascii', 'ASCII', '3D in characters'], ['ride', 'Ride', '3D scan'], ['canvas', 'Canvas', 'interactive'], ['beat', 'Beat', 'motion and sound'], ['foil', 'Foil', '3D shader'], ['log', 'Log', 'fastest']];
 const items = posts.map((p) => ({ slug: p.slug, title: p.title, description: p.description }));
 const host = new URL(site.url).host;
 ---
@@ -12,7 +12,7 @@ const host = new URL(site.url).host;
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
     <title>Blog redesign preview</title>
-    <meta name="claude:search" content="Five designs for a personal blog, each a working site to click through: a road scanned in points, an infinite canvas, a drum machine, holographic cards and a dense log. A second view shows how each post's link preview looks in Messages, WhatsApp, Discord, X and stories." />
+    <meta name="claude:search" content="Six designs for a personal blog, each a working site to click through: a 3D road drawn live in ASCII characters, the same road scanned in points, an infinite canvas, a drum machine, holographic cards and a dense log. A second view shows how each post's link preview looks in Messages, WhatsApp, Discord, X and stories." />
   </head>
   <body>
     <header>
@@ -36,7 +36,7 @@ const host = new URL(site.url).host;
 </html>
 <script>
   const all = <E extends HTMLElement>(s: string) => [...document.querySelectorAll<E>(s)], items = JSON.parse(document.getElementById('items')!.textContent!), frame = document.querySelector('iframe')!, links = document.querySelector<HTMLElement>('.links')!, sel = document.querySelector<HTMLSelectElement>('#post')!;
-  let theme = 'ride', view = 'site', loaded = '';
+  let theme = 'ascii', view = 'site', loaded = '';
   const show = () => {
     all('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme))); all('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
     frame.hidden = view === 'links'; links.hidden = view !== 'links'; frame.className = view;
