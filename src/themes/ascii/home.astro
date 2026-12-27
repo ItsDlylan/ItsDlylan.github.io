@@ -42,7 +42,7 @@ const pad = Math.max(...projects.map((p) => p.name.length)) + 3;
     <section id="hire"><h2 class="sr">Hire me</h2><pre class="art h" aria-hidden="true">{big('Hire me')}</pre>
       <ul class="skills">{skills.map((s) => <li><b>{s.name}</b><span>{s.what}</span><a href={s.href}>{s.proof}</a></li>)}</ul>
       <p class="ask">{hire.text}</p>
-      <div class="ways">{hire.email && <a href={`mailto:${hire.email}`}>Email me</a>}<a href={to('LinkedIn')}>Message me on LinkedIn</a><a href={to('X')}>Find me on X</a></div>
+      <div class="ways">{hire.email && <a href={`mailto:${hire.email}`}>Email {hire.email}</a>}<a href={to('LinkedIn')}>Message me on LinkedIn</a><a href={to('X')}>Find me on X</a></div>
     </section>
     <footer>{site.links.map((l) => <a href={l.href}>{l.label}</a>)}<a href="/rss.xml">RSS</a></footer>
   </main>

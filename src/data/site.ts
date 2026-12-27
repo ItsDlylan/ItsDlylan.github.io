@@ -22,8 +22,8 @@ export const site = {
 /** The Hire me section. Every skill points at something people can go and look at. */
 export const hire = {
   text: 'Tell me what you’re building and where you’re stuck.',
-  /** Add an address here to show an Email me button. It will be public. */
-  email: '',
+  /** Shown on the main button. Leave it empty to hide the button. */
+  email: 'dylanwicketech@gmail.com',
   skills: [
     { name: 'Full-stack web apps', what: 'Laravel, Inertia, React and TypeScript', proof: 'TCG Elevate', href: 'https://tcgelevate.com' },
     { name: 'AI agent tooling', what: 'Agents in their own worktrees that test their work in a browser', proof: 'Urðr', href: 'https://urdr.ai' },
