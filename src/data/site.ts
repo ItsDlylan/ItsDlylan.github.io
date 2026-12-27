@@ -3,8 +3,8 @@ export const site = {
   /** Which theme the live site uses: ascii | ride | canvas | beat | foil | log */
   theme: 'ascii',
   url: 'https://itsdlylan.github.io',
-  name: 'Dylan Schwindt',
-  description: 'Dylan Schwindt writes about building and shipping software with AI coding agents.',
+  name: 'Dylan Wicke',
+  description: 'Dylan Wicke writes about building and shipping software with AI coding agents.',
   intro: 'I build production software with AI coding agents. This is where I write down how.',
   about: [
     'I’m a full-stack engineer in Joplin, Missouri, by way of Las Vegas. I led an engineering team and shipped Laravel, React and Node apps. Now I build whole applications with coding agents, and I own two of them: Urðr and TCG Elevate.',
