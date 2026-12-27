@@ -8,11 +8,11 @@ card:
   type: title
 ---
 
-[Urðr](https://urdr.ai) is a desktop app for running many coding agents at the same time. The name is Old Norse for fate, and it rhymes with "word". It started out as AgentCanvas, and it's the first product I'm bringing to market.
+[Urðr](https://urdr.ai) is the desktop app I'm building for running many coding agents at the same time. The name is Old Norse for fate, and it rhymes with "word". It started out as AgentCanvas, and it's the first product I'm bringing to market.
 
 ## Every agent is a tile
 
-Terminals, live browsers, diffs, notes and tasks sit on a single canvas. Each tile shows its agent, environment, branch and database, so I don't have to remember which terminal is on which branch.
+Terminals, live browsers, diffs, notes and tasks sit on a single canvas. Each tile shows its agent, environment, branch and database, so I don't have to keep track of which terminal is on which branch in my head.
 
 ## Agents can't step on each other
 
@@ -20,7 +20,7 @@ Each agent gets its own git worktree, its own seeded database and its own dev UR
 
 ## "Done" gets checked in a browser
 
-An agent saying it's done doesn't mean the page renders. Agents drive the browser tiles, click through the change and take a screenshot before they ask for me.
+An agent will happily tell you it's done when the page doesn't even render. So the agents drive the browser tiles, click through the change and take a screenshot before they ask for me.
 
 ## Task status comes from the work
 

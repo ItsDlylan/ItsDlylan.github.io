@@ -10,11 +10,11 @@ card:
   label: "bugs from letting coding agents plan their own work, and how I fixed them"
 ---
 
-Before Urðr I built Wickeban, a fork of Vibe Kanban where agents wrote plans, split them into tasks and worked through the list on their own. I don't use it anymore. These are the bugs I hit, from the commit history.
+Before Urðr I built Wickeban, a fork of Vibe Kanban where agents wrote plans, split them into tasks and worked through the list on their own. I don't use it anymore, but it taught me a lot about what goes wrong when you let agents run without you. I went back through the commit history, and these are the seven bugs worth passing on.
 
 ## 1. The planner edited files
 
-I asked for a plan and gave the agent every tool, so it tried to write code. What came back was permission requests where the plan should have been.
+I asked for a plan and gave the agent every tool, so of course it tried to write code. I got a pile of permission requests where the plan should have been.
 
 **Fix:** run planning with `--permission-mode=plan`, so it can only read.
 
@@ -32,7 +32,7 @@ The function that wrote specs returned nothing, so the caller moved every task t
 
 ## 4. A symlink is not isolation
 
-I pointed planning workspaces at the main repo with symlinks to save time. An agent that went off plan could have changed the real code.
+I pointed planning workspaces at the main repo with symlinks to save time, which meant an agent that went off plan could have changed the real code.
 
 **Fix:** a real git worktree and branch for every run, cleaned up afterwards.
 
@@ -50,6 +50,6 @@ If the server restarted while a plan was being processed, the task stayed on "ge
 
 ## 7. Listing tasks filled the context
 
-The tool that listed tasks returned every full description. An agent that only wanted a title paid for all of them.
+The tool that listed tasks returned every full description. So an agent that only wanted a title had to read all of them.
 
 **Fix:** the list returns the id, title, status and dates. A second tool returns one task in full.

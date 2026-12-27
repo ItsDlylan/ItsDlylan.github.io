@@ -17,9 +17,9 @@ card:
   highlight: "TICKET_PATTERN"
 ---
 
-With several Claude Code sessions open, every terminal tab looks the same. I couldn't tell which one was working and which one was waiting on me.
+Once you have several Claude Code sessions open, every terminal tab looks the same. I couldn't tell which one was still working and which one was just sitting there waiting on me.
 
-[claude-tab-titles](https://github.com/ItsDlylan/claude-tab-titles) writes the answer into the tab: the project, the branch, the ticket and one of five statuses.
+[claude-tab-titles](https://github.com/ItsDlylan/claude-tab-titles) puts the answer right in the tab: the project, the branch, the ticket and one of five statuses.
 
 | Status | What it means |
 | --- | --- |

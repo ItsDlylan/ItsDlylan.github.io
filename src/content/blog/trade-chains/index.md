@@ -1,7 +1,7 @@
 ---
 title: "How to know your profit after trading the same Pokémon card three times"
 description: "In TCG Elevate, a card’s cost moves to the cards you got for it, so profit is right several trades later."
-date: 2026-12-27
+date: 2026-12-22
 tags: [tcg elevate, laravel, pokémon]
 draft: true
 card:
@@ -10,7 +10,7 @@ card:
 
 You trade a PSA 10 for five cards. Then you trade two of those for something else. What did you make?
 
-Most vendors can't answer that, because the purchase price is written down next to a card they no longer have. I built [TCG Elevate](https://tcgelevate.com) for vendors at card shows, and this is one of the problems it is built around.
+That's hard to answer when the purchase price is written down next to a card you no longer have. I built [TCG Elevate](https://tcgelevate.com) for vendors at card shows, and this is one of the problems it's built around.
 
 ## The cost follows the cards
 

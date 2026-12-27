@@ -8,11 +8,11 @@ card:
   type: photo
 ---
 
-"Make the edges look worn" and "add edge wear" can get you to the same place, but only one of them is short. [Vocab](https://github.com/ItsDlylan/Vocab) teaches me the short ones: precise words for prompting AI agents, a few a day.
+"Make the edges look worn" and "add edge wear" can get you to the same place, but only one of them is short. [Vocab](https://github.com/ItsDlylan/Vocab) is what I built to teach myself the short ones, a few a day, so I can tell an agent exactly what I want.
 
 ## How studying works
 
-New words arrive in an inbox and I approve the ones I want. I learn three at a time. A card shows a problem, and I type the word I would ask for. It is never multiple choice.
+New words arrive in an inbox and I approve the ones I want. I learn three at a time. A card shows a problem, and I type the word I would ask for. It's never multiple choice, because I won't get multiple choice when I'm writing a prompt.
 
 A word I recall waits longer before it returns: 1, 3, 7, 14, 30, 60, then 120 days.
 
