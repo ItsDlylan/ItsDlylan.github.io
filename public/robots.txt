@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://itsdlylan.github.io/sitemap.xml

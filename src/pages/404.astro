@@ -1,0 +1,18 @@
+---
+import { getPosts } from '../lib/posts';
+import { site } from '../data/site';
+const posts = (await getPosts()).filter((p) => !p.draft).slice(0, 5);
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" /><title>Page not found | {site.name}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml" /></head>
+  <body>
+    <h1>There’s no page at this address</h1>
+    <p>These posts are here:</p>
+    <ul>{posts.map((p) => <li><a href={`/blog/${p.slug}/`}>{p.title}</a></li>)}</ul>
+    <p><a href="/">{site.name}, home page</a></p>
+  </body>
+</html>
+<style>
+  body { margin: 0; min-height: 100svh; padding: clamp(24px, 7vw, 100px); background: #050505; color: #f1efe8; font: 19px/1.5 system-ui, sans-serif } h1 { font-size: clamp(34px, 6vw, 76px); line-height: 1; letter-spacing: -.04em; margin: 0 0 32px; max-width: 12em } ul { list-style: none; padding: 0; margin: 12px 0 32px } a { color: #ffb800; display: inline-block; padding: 9px 0 }
+</style>

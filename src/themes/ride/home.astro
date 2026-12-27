@@ -1,0 +1,49 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import { fmt, getPosts, rootOf } from '../../lib/posts';
+import { projects, site } from '../../data/site';
+const posts = await getPosts();
+const root = rootOf(Astro.url);
+const signs = posts.map((p) => ({ no: p.no, title: p.title, text: p.description, date: p.draft ? 'Draft' : fmt(p.date), min: p.minutes, href: `${root}/blog/${p.slug}/` }));
+---
+<Base themeColor="#050505">
+  <main id="main" class="dark">
+    <section class="ride" style={`--n:${posts.length}`}>
+      <div class="stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="who"><h1>{site.name}</h1><p>{site.intro}</p></div>
+        <nav class="route mono" aria-label="Posts, newest first"><span>Joplin, MO</span><ol>{posts.map((p, i) => <li><a href={`${root}/blog/${p.slug}/`} data-i={i}>{p.title}</a></li>)}</ol><span>Las Vegas, NV</span></nav>
+        <div class="now"><p></p><a href={signs[0].href}>Read this post</a></div>
+        <dl class="hud mono" aria-hidden="true"><div><dt>Speed</dt><dd data-r="v">0</dd></div><div><dt>Lean</dt><dd data-r="l">0</dd></div><div><dt>Heading</dt><dd data-r="h">270</dd></div><div><dt>Grade</dt><dd data-r="g">0</dd></div><div><dt>Points</dt><dd data-r="p">0</dd></div></dl>
+      </div>
+    </section>
+    <section class="rows"><h2>Built and shipped</h2><ul>{projects.map((p) => <li>{p.href ? <a href={p.href}>{p.name}</a> : <b>{p.name}</b>}<p>{p.what}</p><small class="mono">{p.stack}</small></li>)}</ul></section>
+    <section class="about"><h2>About me</h2><div>{site.about.map((t) => <p>{t}</p>)}<p>{site.life.join('. ')}.</p></div></section>
+    <footer class="mono">{site.links.map((l) => <a href={l.href}>{l.label}</a>)}<a href="/rss.xml">RSS</a></footer>
+  </main>
+  <script type="application/json" id="signs" is:inline set:html={JSON.stringify(signs).replace(/</g, '\\u003c')} />
+</Base>
+<script>
+  import { ride } from './ride';
+  ride();
+</script>
+<style>
+  .ride { height: calc((var(--n) + 1) * 90svh); position: relative }
+  .stage { position: sticky; top: 0; height: 100svh; overflow: hidden }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer }
+  .stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 480px 260px at 170px calc(100% - 130px), #050505e6 35%, #05050500), linear-gradient(270deg, #050505d9 0, #050505b0 24%, #05050500 34%) } .who, .route, .now, .hud { z-index: 1 } .who { position: absolute; left: clamp(20px, 3vw, 44px); top: clamp(20px, 3vw, 40px); max-width: 420px; pointer-events: none }
+  h1 { font-size: clamp(30px, 3.3vw, 50px); line-height: .95; letter-spacing: -.035em; font-weight: 640; font-stretch: 104% } .who p { margin-top: 12px; font-size: 16.5px; line-height: 1.45; color: var(--dim); max-width: 23em; transition: opacity .3s } .away .who p { opacity: 0 }
+  .route { position: absolute; right: clamp(20px, 3vw, 44px); top: clamp(20px, 3vw, 40px); width: 290px; font-size: 12px } .route > span { color: var(--dim); display: block }
+  .route ol { list-style: none; padding: 0; margin: 9px 0; border-left: 1px solid #55534b } .route a { display: block; padding: 8px 0 8px 16px; text-decoration: none; color: var(--dim); position: relative; line-height: 1.45 } .route a::before { content: ''; position: absolute; left: -1px; top: 16px; width: 9px; height: 1px; background: #55534b }
+  .route a:hover, .route a.on { color: var(--ink) } .route a.on::before { background: var(--accent); height: 3px; top: 15px; width: 12px }
+  .now { position: absolute; left: clamp(20px, 3vw, 44px); bottom: 84px; max-width: 400px; opacity: 0; transition: opacity .3s; pointer-events: none } .now.on { opacity: 1; pointer-events: auto } .now p { font-size: 17px; line-height: 1.42; margin-bottom: 14px; text-shadow: 0 0 12px #000, 0 0 3px #000 }
+  .now a { display: inline-block; background: var(--accent); color: #050505; font-weight: 650; text-decoration: none; padding: 12px 18px } .now a:hover { background: var(--ink) }
+  .hud { position: absolute; inset: auto 0 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #55534b; background: #050505d9; font-size: 12.5px } .hud div { display: flex; justify-content: space-between; gap: 8px; padding: 14px clamp(12px, 1.6vw, 22px) } .hud div + div { border-left: 1px solid #55534b } dt { color: var(--dim) } dd { margin: 0; font-variant-numeric: tabular-nums }
+  section:not(.ride), footer { padding: clamp(44px, 6vw, 88px) clamp(20px, 3vw, 44px) } h2 { font-size: clamp(26px, 3vw, 42px); letter-spacing: -.03em; line-height: 1.05; font-weight: 640; margin-bottom: 28px }
+  ul { list-style: none; padding: 0 } .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 6px 30px; padding: 17px 0; border-top: 1px solid var(--line); align-items: baseline } .rows li > :first-child { font-size: 23px; font-weight: 640; letter-spacing: -.02em; line-height: 1.2; text-decoration-color: var(--accent); text-underline-offset: 5px; text-decoration-thickness: 1px } .rows small { color: var(--dim) }
+  .about { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr); gap: 0 30px } .about div { font-size: clamp(18px, 1.7vw, 23px); line-height: 1.5; max-width: 38em } .about p + p { margin-top: 1em } .about p:last-child { color: var(--dim) }
+  footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 30px; padding-block: 22px 34px } footer a { padding: 12px 0 }
+  @media (max-width: 860px) { .stage::after { background: linear-gradient(0deg, #050505e0 0, #05050500 34%) } .route { display: none } .rows li, .about { grid-template-columns: minmax(0, 1fr) } .hud { grid-template-columns: repeat(3, 1fr) } .hud div { flex-direction: column; gap: 1px; padding: 9px 14px } .hud div:nth-child(n + 4) { display: none } .now { right: 20px } }
+  @media (prefers-reduced-motion: reduce) { .ride { height: 100svh } }
+</style>

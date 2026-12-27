@@ -1,0 +1,64 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import commits from '../../data/commits.json';
+import { fmt, getPosts, iso, rootOf } from '../../lib/posts';
+import { projects, site } from '../../data/site';
+const posts = await getPosts();
+const root = rootOf(Astro.url);
+type Box = { id: string; x: number; y: number; w: number; h: number };
+const G = 40, box = (id: string, x: number, y: number, w: number, h: number): Box => ({ id, x: x * G, y: y * G, w: w * G, h: h * G });
+const at = posts.map((p, i) => box(p.slug, 17 + Math.floor(i / 2) * 13, i % 2 ? 9 : 0, 11, 8));
+const work = projects.map((_, i) => box(`w${i}`, (i % 3) * 9, 19 + Math.floor(i / 3) * 6, 8, 5));
+const boxes: Box[] = [box('me', 0, 0, 14, 7), box('term', 0, 8, 14, 9), box('about', -15, 0, 13, 10), box('days', -15, 11, 13, 9), ...at, ...work];
+const get = (id: string) => boxes.find((b) => b.id === id)!;
+const links: [string, string][] = [['me', posts[0].slug], ['me', 'term'], ['about', 'me'], ['about', 'days'], ...posts.slice(2).map((p, i): [string, string] => [posts[i].slug, p.slug]), ...(posts[1] ? [[posts[0].slug, posts[1].slug] as [string, string]] : []), ['term', 'w0'], ['term', 'w1'], ['term', 'w2'], ['w0', 'w3'], ['w1', 'w4'], ['w2', 'w5']].filter(([a, b]) => get(a) && get(b)) as [string, string][];
+// Right-angle routing, like a schematic.
+const wire = ([a, b]: [string, string]) => {
+  const p = get(a), q = get(b), r = q.x >= p.x + p.w;
+  if (r || p.x >= q.x + q.w) { const x1 = r ? p.x + p.w : p.x, x2 = r ? q.x : q.x + q.w, y1 = p.y + G * 2, y2 = q.y + G * 2, m = Math.round((x1 + x2) / 2); return { d: `M${x1} ${y1}H${m}V${y2}H${x2}`, x: x2, y: y2 }; }
+  const x1 = p.x + G * 2, x2 = q.x + G * 2, y1 = p.y + p.h, y2 = q.y, m = (y1 + y2) / 2; return { d: `M${x1} ${y1}V${m}H${x2}V${y2}`, x: x2, y: y2 };
+};
+const wires = links.map(wire), pos = (b: Box) => `left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px`;
+const newest = new Date(commits[0].at.slice(0, 10)), days = Array.from({ length: 60 }, (_, i) => { const d = iso(new Date(+newest - (59 - i) * 864e5)); return commits.filter((c) => c.at.startsWith(d)).length; }), max = Math.max(...days);
+const first = (p: (typeof posts)[number]) => (p.entry.body ?? '').split(/\n\s*\n/).map((s) => s.trim()).filter((s) => s && !/^[#|`!>-]/.test(s)).slice(0, 3).join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[`*]/g, '') || p.description;
+---
+<Base themeColor="#e4e6e3">
+  <main id="main">
+    <div class="board" tabindex="0" aria-label="Canvas. Drag to move, scroll or pinch to zoom, or use the arrow keys.">
+      <div class="world">
+        <svg aria-hidden="true">{wires.map((w) => <><path d={w.d} /><rect x={w.x - 3.5} y={w.y - 3.5} width="7" height="7" /></>)}{wires.map((w, i) => <path class="flow" d={w.d} pathLength="100" style={`animation-delay:${-i * 0.7}s`} />)}</svg>
+        <article class="tile me" data-id="me" style={pos(get('me'))}><h1>{site.name}</h1><p>{site.intro}</p></article>
+        <article class="tile dark" data-id="term" style={pos(get('term'))}><h2 class="mono">git log, public repos</h2><div class="term mono"><ol>{commits.slice(0, 40).map((c) => <li><span>{c.hash}</span> {c.text}</li>)}</ol></div></article>
+        <article class="tile" data-id="about" style={pos(get('about'))}><h2 class="mono">about.md</h2><div class="text">{site.about.map((t) => <p>{t}</p>)}<p>{site.life.join('. ')}.</p></div></article>
+        <article class="tile" data-id="days" style={pos(get('days'))}><h2 class="mono"><span>Commits per day</span><span>{fmt(new Date(+newest - 59 * 864e5), { month: 'short', day: 'numeric' })} to {fmt(newest, { month: 'short', day: 'numeric' })}</span></h2><div class="bars">{days.map((n) => <i style={`height:${(n / max) * 100}%`} />)}</div><p class="mono foot">Busiest day: {max} commits</p></article>
+        {posts.map((p, i) => <a class="tile post" data-id={p.slug} href={`${root}/blog/${p.slug}/`} style={pos(at[i])}><h2 class="mono"><span>{p.draft ? 'Draft' : fmt(p.date)}</span><span>{p.words} words</span></h2><strong>{p.title}</strong><p>{first(p)}</p></a>)}
+        {projects.map((p, i) => p.href ? <a class="tile work" data-id={`w${i}`} href={p.href} style={pos(work[i])}><strong>{p.name}</strong><p>{p.what}</p><small class="mono">{p.stack}</small></a> : <article class="tile work" data-id={`w${i}`} style={pos(work[i])}><strong>{p.name}</strong><p>{p.what}</p><small class="mono">{p.stack}</small></article>)}
+        <div class="agent mono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 2l19 8-8.500 2.500L9 21z" /></svg><span></span></div>
+      </div>
+      <canvas class="rule" aria-hidden="true"></canvas>
+    </div>
+    <nav class="tools mono" aria-label="Canvas"><button type="button" data-go="me">Home</button><button type="button" data-go="posts">Posts</button><button type="button" data-go="work">Work</button><button type="button" data-go="about">About</button><button type="button" data-go="all">Fit all</button><button type="button" data-go="out" aria-label="Zoom out">−</button><output>100%</output><button type="button" data-go="in" aria-label="Zoom in">+</button></nav>
+    <section id="list"><h2>All posts</h2><ol>{posts.map((p) => <li><span class="mono">{p.draft ? 'Draft' : fmt(p.date)}</span><a href={`${root}/blog/${p.slug}/`}>{p.title}</a></li>)}</ol><p class="mono">{site.links.map((l) => <a href={l.href}>{l.label}</a>)}<a href="/rss.xml">RSS</a></p></section>
+  </main>
+  <script type="application/json" id="boxes" is:inline set:html={JSON.stringify(boxes)} />
+</Base>
+<script>
+  import { board } from './board';
+  board();
+</script>
+<style>
+  .board { position: relative; height: 100svh; overflow: hidden; cursor: grab; touch-action: none; user-select: none; background-image: linear-gradient(#cdd1cc 1px, transparent 1px), linear-gradient(90deg, #cdd1cc 1px, transparent 1px); background-size: 40px 40px } .board.drag { cursor: grabbing } .board:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px } .rule { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  .world { position: absolute; left: 0; top: 0; transform-origin: 0 0 } .world > svg { position: absolute; overflow: visible; width: 1px; height: 1px } .world > svg path { fill: none; stroke: #0c0e0c; stroke-width: 1.2 } .world > svg rect { fill: #0c0e0c } .world > svg .flow { stroke: var(--accent); stroke-width: 3; stroke-dasharray: 7 93; animation: flow 5s linear infinite } @keyframes flow { from { stroke-dashoffset: 7 } to { stroke-dashoffset: -93 } }
+  .tile { position: absolute; background: var(--panel); border: 1px solid #0c0e0c; overflow: hidden; text-decoration: none; display: flex; flex-direction: column; line-height: 1.45 } .tile h2 { border-bottom: 1px solid #0c0e0c; padding: 9px 14px; display: flex; justify-content: space-between; flex: none; color: var(--dim) } .tile.on { outline: 2px solid var(--accent); outline-offset: 3px } a.tile:hover { background: #0c0e0c; color: #fff } a.tile:hover :is(h2, p, small) { color: #c6cbc5 }
+  .me { padding: 18px 20px 20px; justify-content: space-between } .me h1 { font-size: 88px; line-height: .86; letter-spacing: -.065em; font-weight: 600; margin-left: -5px } .me p { font-size: 18px; max-width: 26em }
+  .dark { background: #0c0e0c; color: #e4e6e3 } .dark h2 { border-color: #3a3f3a; color: #a5aca4 } .term { overflow: hidden; padding: 0 14px; font-size: 12.5px } .term ol { list-style: none; padding: 0; animation: roll 60s linear infinite alternate } @keyframes roll { 0%, 6% { transform: none } to { transform: translateY(calc(-100% + 300px)) } } .term li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2.5px 0 } .term span { color: #8ea2ff }
+  .text { padding: 14px 16px; font-size: 16px } .text p + p { margin-top: .8em } .text p:last-child { color: var(--dim) } .bars { flex: 1; display: flex; align-items: flex-end; gap: 2px; padding: 20px 16px 0; border-bottom: 1px solid #0c0e0c; margin: 0 } .bars i { flex: 1; background: #0c0e0c } .bars i:last-child { background: var(--accent) } .foot { padding: 9px 16px; color: var(--dim) }
+  .post strong { font-size: 28px; line-height: 1.05; letter-spacing: -.045em; font-weight: 600; padding: 16px 16px 0; text-wrap: balance } .post p { padding: 12px 16px; font-size: 15.5px; color: var(--dim); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; margin-bottom: 14px; padding-bottom: 0; overflow: hidden } .work { padding: 14px 16px } .work strong { font-size: 22px; letter-spacing: -.035em; font-weight: 600; line-height: 1.15 } .work p { margin-top: 5px; font-size: 15px; color: var(--dim) } .work small { margin-top: auto; font-size: 12.5px }
+  .far .post strong { font-size: 45px } .far .post p, .far .work p { visibility: hidden } .far .work strong { font-size: 36px }
+  .agent[hidden] { display: none !important }
+  .agent { position: absolute; left: 0; top: 0; transition: transform 1.4s cubic-bezier(.6, 0, .1, 1); pointer-events: none; z-index: 3; display: flex } .agent svg { width: 24px; height: 24px } .agent path { fill: var(--accent) } .agent span { background: var(--accent); color: #fff; padding: 2px 8px; margin: 19px 0 0 -2px; height: fit-content; white-space: nowrap }
+  .tools { position: absolute; left: 50%; top: calc(100svh - 66px); transform: translateX(-50%); display: flex; align-items: center; background: var(--panel); border: 1px solid #0c0e0c; z-index: 4; max-width: calc(100vw - 16px) } .tools button { border: 0; border-right: 1px solid #0c0e0c; background: none; padding: 0 15px; min-height: 46px; white-space: nowrap } .tools button:last-child { border: 0; border-left: 1px solid #0c0e0c } .tools button:hover { background: #0c0e0c; color: #fff } output { width: 5ch; text-align: center; padding: 0 6px; box-sizing: content-box }
+  #list { background: var(--panel); border-top: 1px solid #0c0e0c; padding: clamp(36px, 5vw, 72px) clamp(18px, 4vw, 60px) } #list h2 { font-size: clamp(28px, 3.6vw, 48px); letter-spacing: -.05em; font-weight: 600; line-height: 1; margin-bottom: 24px } #list ol { list-style: none; padding: 0 } #list li { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 2px 20px; border-top: 1px solid var(--line); padding: 12px 0; align-items: baseline } #list li span { color: var(--dim) } #list li a { font-size: 20px; font-weight: 500; letter-spacing: -.02em; text-decoration: none; line-height: 1.25 } #list li a:hover { color: var(--accent) } #list p { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 4px 26px } #list p a { padding: 11px 0 }
+  @media (max-width: 720px) { .tools button { padding: 0 11px } .tools :is(output, [data-go=all]) { display: none } #list li { grid-template-columns: minmax(0, 1fr) } }
+</style>

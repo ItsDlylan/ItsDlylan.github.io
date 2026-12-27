@@ -1,0 +1,72 @@
+---
+import { site } from '../data/site';
+import { iso, PREVIEW, rootOf, type Post } from '../lib/posts';
+interface Props { post?: Post; themeColor: string }
+const { post, themeColor } = Astro.props;
+const root = rootOf(Astro.url);
+const title = post ? post.title : site.name;
+const description = post?.description ?? site.description;
+const abs = (p: string) => new URL(p, site.url).href;
+const url = abs(post ? `/blog/${post.slug}/` : '/');
+const card = abs(`${root}/cards/${post?.slug ?? 'home'}.png`);
+const alt = post ? `${post.title}, by ${site.name}` : site.name;
+const ld = post
+  ? { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description, image: card, url, datePublished: iso(post.date), author: { '@type': 'Person', name: site.name, url: site.url } }
+  : { '@context': 'https://schema.org', '@type': 'Person', name: site.name, url: site.url, sameAs: site.links.map((l) => l.href) };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{post ? `${title} | ${site.name}` : title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {(post?.draft || PREVIEW) && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:type" content={post ? 'article' : 'website'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={alt} />
+    {post && <meta property="article:published_time" content={iso(post.date)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@dylanwicke" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={card} />
+    <meta name="twitter:image:alt" content={alt} />
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.name} href="/rss.xml" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  @view-transition { navigation: auto }
+  * { box-sizing: border-box; min-width: 0 }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
+  body { margin: 0; overflow-x: clip; line-height: 1.6; font-size: 17px }
+  h1, h2, h3, p, ul, ol { margin: 0 }
+  h1, h2, h3 { text-wrap: balance }
+  img { max-width: 100%; height: auto }
+  a { color: inherit }
+  button { font: inherit; color: inherit; cursor: pointer }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px }
+  .skip { position: absolute; left: -999px; z-index: 99; background: #fff; color: #000; padding: 12px 16px }
+  .skip:focus { left: 8px; top: 8px }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto }
+    @view-transition { navigation: none }
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+  }
+</style>

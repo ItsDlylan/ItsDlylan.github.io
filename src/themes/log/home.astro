@@ -1,0 +1,44 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import commits from '../../data/commits.json';
+import { fmt, getPosts, iso, rootOf } from '../../lib/posts';
+import { projects, site } from '../../data/site';
+const posts = await getPosts();
+const root = rootOf(Astro.url);
+type Row = { day: string; at: string; post?: (typeof posts)[number]; c?: (typeof commits)[number] };
+const rows: Row[] = [...posts.map((post) => ({ day: iso(post.date), at: iso(post.date) + 'T99', post })), ...commits.map((c) => ({ day: c.at.slice(0, 10), at: c.at, c }))].sort((a, b) => b.at.localeCompare(a.at));
+const short = (d: string) => fmt(new Date(d), { month: 'short', day: 'numeric' });
+const label = (r: string) => (r === 'AgentCanvas' ? 'Urðr' : r.replaceAll('-', ' '));
+const repos = [...new Set(commits.map((c) => c.repo))];
+---
+<Base themeColor="#ffffff">
+  <main id="main">
+    <header>
+      <h1>{site.name}</h1>
+      <p>{site.intro}</p>
+      <div class="about">{site.about.map((t) => <p>{t}</p>)}</div>
+      <nav aria-label="Elsewhere">{site.links.map((l) => <a href={l.href}>{l.label}</a>)}<a href="/rss.xml">RSS</a></nav>
+    </header>
+    <section class="work"><h2>Built and shipped</h2><ul>{projects.map((p) => <li>{p.href ? <a href={p.href}>{p.name}</a> : <b>{p.name}</b>}<span>{p.what}</span></li>)}</ul></section>
+    <section class="log">
+      <form><h2>Posts and public commits</h2><fieldset><legend class="sr">Show</legend><label><input type="radio" name="f" id="f-all" checked />All <small>{rows.length}</small></label><label><input type="radio" name="f" id="f-posts" />Posts <small>{posts.length}</small></label>{repos.map((r) => <label><input type="radio" name="f" id={`f-${r}`} />{label(r)} <small>{commits.filter((c) => c.repo === r).length}</small></label>)}</fieldset></form>
+      <ol>{rows.map((r, i) => {
+        const first = rows[i - 1]?.day.slice(0, 7) !== r.day.slice(0, 7), same = rows[i - 1]?.day === r.day;
+        return r.post
+          ? <li class="p" data-k="posts"><time datetime={r.day}>{short(r.day)}{first && <b>{r.day.slice(0, 4)}</b>}</time><a href={`${root}/blog/${r.post.slug}/`}><strong style={`view-transition-name:p-${r.post.slug.replace(/^\d/, 'n$&')}`}>{r.post.title}</strong><span>{r.post.description}</span></a><small>{r.post.draft ? 'Draft' : `${r.post.minutes} min`}</small></li>
+          : <li data-k={r.c!.repo}><time datetime={r.day}>{!same && short(r.day)}{first && <b>{r.day.slice(0, 4)}</b>}</time><a href={`https://github.com/ItsDlylan/${r.c!.repo}/commit/${r.c!.hash}`}><code>{r.c!.hash}</code>{r.c!.text}</a><small>{label(r.c!.repo)}</small></li>;
+      })}</ol>
+    </section>
+  </main>
+</Base>
+<style is:global set:html={`${repos.concat('posts').map((r) => `.log:has(#f-${r}:checked) li:not([data-k="${r}"])`).join(',')}{display:none}`} />
+<style>
+  main { --g: clamp(14px, 2vw, 28px) } header { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px var(--g); padding: 16px var(--g) 22px; border-bottom: 1px solid #0a0a0a; font-size: 15.5px; line-height: 1.42 }
+  h1 { font-size: clamp(50px, 9.2vw, 150px); line-height: .82; letter-spacing: -.065em; font-weight: 700; margin-left: -.05em; grid-row: 1 / 3 } header > p { font-weight: 700 } .about { grid-column: 2 / 4; columns: 2; column-gap: var(--g); color: var(--dim) } .about p { break-inside: avoid } nav { display: flex; flex-wrap: wrap; gap: 0 18px; grid-column: 3; grid-row: 1; justify-content: flex-end; align-self: start; font-weight: 500 } nav a { padding: 8px 0; margin-top: -8px }
+  h2 { font-size: 15.5px; font-weight: 700; line-height: 1.4 } ul, ol { list-style: none; padding: 0 } .work { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); padding: 12px var(--g) 16px; border-bottom: 1px solid #0a0a0a; gap: 0 var(--g) } .work ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px var(--g) } .work li { display: grid; align-content: start; font-size: 15px; line-height: 1.36; padding: 5px 0 8px } .work li > :first-child { font-weight: 700; width: fit-content; text-underline-offset: 3px; font-size: 17px } .work a:hover { background: var(--mark) } .work span { color: var(--dim) }
+  form { position: sticky; top: 0; background: #fff; z-index: 2; border-bottom: 1px solid #0a0a0a; padding: 0 var(--g); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px } form h2 { padding: 11px 0 } fieldset { border: 0; margin: 0; padding: 0; display: flex; overflow-x: auto; scrollbar-width: none } label { position: relative; flex: none; min-height: 44px; display: flex; align-items: center; gap: 5px; padding: 0 11px; cursor: pointer; font-size: 15px; font-weight: 500 } label small { color: var(--dim) } label:hover { text-decoration: underline } label:has(:checked) { background: #0a0a0a; color: #fff } label:has(:checked) small { color: #fff } label:has(:focus-visible) { outline: 3px solid #0a0a0a; outline-offset: -3px } input { position: absolute; opacity: 0; width: 1px }
+  .log li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) auto; gap: 0 var(--g); padding: 0 var(--g); font-size: 15px; line-height: 1.4; align-items: baseline } .log time { font-variant-numeric: tabular-nums; color: var(--dim); display: flex; justify-content: space-between } .log time b { color: var(--ink) } .log li > a { text-decoration: none; padding: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .log li small { color: var(--dim); font-size: 14px } code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); margin-right: 14px } .log li:not(.p):hover { background: #f2f2f0 }
+  .log .p { background: var(--mark); border-block: 1px solid #0a0a0a; margin-block: -1px; position: relative; color: #0a0a0a } .log .p time, .log .p small { color: #0a0a0a; font-weight: 500; font-size: 15px } .log .p > a { white-space: normal; padding: 12px 0 15px } .p strong { display: block; font-size: clamp(25px, 3.9vw, 60px); line-height: 1; letter-spacing: -.045em; font-weight: 700; width: fit-content; text-wrap: balance } .p span { display: block; margin-top: 8px; font-size: 16px; max-width: 46em } .log .p:hover { background: #0a0a0a; color: var(--mark) } .log .p:hover :is(time, small, time b) { color: var(--mark) }
+  @media (max-width: 860px) { header { grid-template-columns: minmax(0, 1fr) } h1 { font-size: 19.5vw; grid-row: auto } .about, nav { grid-column: 1; grid-row: auto; columns: 1; justify-content: flex-start } .about p + p { margin-top: .7em } .work { grid-template-columns: minmax(0, 1fr) } .log li { grid-template-columns: 3.7em minmax(0, 1fr) } .log li small { display: none } .log time b, code { display: none } .log .p small { display: block; grid-column: 2; margin-top: -8px; padding-bottom: 12px } .log li:not(.p) > a { padding: 6px 0 } }
+</style>

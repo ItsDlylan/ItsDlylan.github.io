@@ -1,0 +1,59 @@
+---
+/** Only in `npm run dev` and `npm run build:preview`: every design, and how each link looks once pasted. */
+import { getPosts } from '../lib/posts';
+import { site } from '../data/site';
+const posts = await getPosts();
+const themes = [['ride', 'Ride', '3D scan'], ['canvas', 'Canvas', 'interactive'], ['beat', 'Beat', 'motion and sound'], ['foil', 'Foil', '3D shader'], ['log', 'Log', 'fastest']];
+const items = posts.map((p) => ({ slug: p.slug, title: p.title, description: p.description }));
+const host = new URL(site.url).host;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+    <title>Blog redesign preview</title>
+    <meta name="claude:search" content="Five designs for a personal blog, each a working site to click through: a road scanned in points, an infinite canvas, a drum machine, holographic cards and a dense log. A second view shows how each post's link preview looks in Messages, WhatsApp, Discord, X and stories." />
+  </head>
+  <body>
+    <header>
+      <nav aria-label="Designs">{themes.map(([id, name, kind]) => <button type="button" data-theme={id}><b>{name}</b> <span>{kind}</span></button>)}</nav>
+      <div role="group" aria-label="View"><button type="button" data-view="site">Site</button><button type="button" data-view="phone">Phone</button><button type="button" data-view="links">Link previews</button></div>
+    </header>
+    <main><iframe title="Design preview"></iframe>
+      <section class="links" hidden>
+        <label>Post <select id="post">{posts.map((p) => <option value={p.slug}>{p.title} ({p.card.type} card)</option>)}</select></label>
+        <div class="apps">
+          <figure class="im"><figcaption>Messages</figcaption><div><img data-c alt="" /><p><b data-t></b><span>{host}</span></p></div></figure>
+          <figure class="wa"><figcaption>WhatsApp</figcaption><div><img data-c alt="" /><p><b data-t></b><span data-d></span><small>{host}</small></p></div></figure>
+          <figure class="dc"><figcaption>Discord</figcaption><div><small>{site.name}</small><b data-t></b><span data-d></span><img data-c alt="" /></div></figure>
+          <figure class="x"><figcaption>X</figcaption><div><img data-c alt="" /><span data-t></span></div><small>From {host}</small></figure>
+          <figure class="st"><figcaption>Story image</figcaption><img data-s alt="" /></figure>
+        </div>
+      </section>
+    </main>
+    <script is:inline type="application/json" id="items" set:html={JSON.stringify(items).replace(/</g, '\\u003c')} />
+  </body>
+</html>
+<script>
+  const all = <E extends HTMLElement>(s: string) => [...document.querySelectorAll<E>(s)], items = JSON.parse(document.getElementById('items')!.textContent!), frame = document.querySelector('iframe')!, links = document.querySelector<HTMLElement>('.links')!, sel = document.querySelector<HTMLSelectElement>('#post')!;
+  let theme = 'ride', view = 'site', loaded = '';
+  const show = () => {
+    all('[data-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === theme))); all('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+    frame.hidden = view === 'links'; links.hidden = view !== 'links'; frame.className = view;
+    if (view !== 'links' && loaded !== theme) { frame.src = `v/${theme}/index.html`; loaded = theme; }
+    const p = items.find((i: { slug: string }) => i.slug === sel.value); if (view !== 'links') return;
+    all<HTMLImageElement>('[data-c]').forEach((i) => { i.src = `v/${theme}/cards/${p.slug}.png`; }); all<HTMLImageElement>('[data-s]').forEach((i) => { i.src = `v/${theme}/cards/${p.slug}-story.png`; }); all('[data-t]').forEach((e) => { e.textContent = p.title; }); all('[data-d]').forEach((e) => { e.textContent = p.description; });
+  };
+  document.querySelector('header')!.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (!b) return; if (b.dataset.theme) theme = b.dataset.theme; if (b.dataset.view) view = b.dataset.view; show(); });
+  sel.addEventListener('change', show); show();
+</script>
+<style is:global>
+  * { box-sizing: border-box; min-width: 0 } html, body { height: 100% } body { margin: 0; display: flex; flex-direction: column; background: #e9e9ea; color: #111; font: 16px/1.4 system-ui, sans-serif } [hidden] { display: none !important }
+  body > header { background: #111; color: #fff; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; padding: 6px 10px } body > header > * { display: flex; overflow-x: auto; gap: 2px } body > header button { flex: none; background: none; border: 0; color: #fff; font: inherit; min-height: 44px; padding: 0 13px; border-radius: 8px; cursor: pointer } body > header button span { color: #aaa } body > header button[aria-pressed=true] { background: #fff; color: #111 } body > header button[aria-pressed=true] span { color: #555 }
+  main { flex: 1; min-height: 0; display: flex; justify-content: center } iframe { border: 0; width: 100%; height: 100%; background: #fff } iframe.phone { width: min(390px, 100%); height: min(844px, 100%); margin: auto; box-shadow: 0 0 0 10px #111; border-radius: 26px }
+  .links { width: 100%; overflow: auto; padding: 22px clamp(14px, 3vw, 40px) 60px } label { font-weight: 600; display: flex; flex-wrap: wrap; gap: 10px; align-items: center } select { font: inherit; min-height: 44px; padding: 0 10px; max-width: 100%; border: 1px solid #999; border-radius: 8px; background: #fff; color: #111 }
+  .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr)); gap: 30px; margin-top: 24px; align-items: start; max-width: 1300px } figure { margin: 0 } figcaption { font-weight: 700; margin-bottom: 9px } figure img { display: block; width: 100% } figure b, figure span, figure small { display: block }
+  .im div { border-radius: 19px; overflow: hidden; background: #fff; max-width: 310px; margin-left: auto } .im p { margin: 0; padding: 9px 13px 11px; background: #f0f0f2; font-size: 14.5px } .im span { color: #666; font-size: 13px }
+  .wa div { background: #d9fdd3; border-radius: 9px; padding: 4px; max-width: 330px; margin-left: auto } .wa img { border-radius: 7px 7px 0 0 } .wa p { margin: 0; background: #cdf2c6; border-radius: 0 0 7px 7px; padding: 8px 10px; font-size: 14px } .wa span { color: #445; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden } .wa small { color: #667 }
+  .dc div { background: #2b2d31; color: #dbdee1; border-left: 4px solid #1e1f22; border-radius: 5px; padding: 11px 14px 15px; font-size: 14.5px; max-width: 430px } .dc b { color: #00a8fc; margin: 5px 0 } .dc img { border-radius: 5px; margin-top: 12px } .x div { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid #cfd9de } .x div span { position: absolute; left: 10px; right: 10px; bottom: 10px; width: fit-content; max-width: calc(100% - 20px); background: #000c; color: #fff; padding: 2px 7px; border-radius: 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .x small { color: #555; margin-top: 4px; font-size: 13px } .st img { max-width: 240px; border-radius: 16px }
+</style>

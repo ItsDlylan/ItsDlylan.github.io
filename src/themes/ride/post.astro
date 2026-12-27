@@ -1,0 +1,27 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { scan } from '../../lib/draw';
+import { fmt, postPaths, rootOf } from '../../lib/posts';
+import { site } from '../../data/site';
+export const getStaticPaths = postPaths;
+const { post, newer, older } = Astro.props;
+---
+<Base post={post} themeColor="#050505">
+  <div class="dark">
+    <header>
+      <svg viewBox="0 0 1400 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true" set:html={scan(post.slug, 1400, 520, 250)} />
+      <a class="home" href={`${rootOf(Astro.url)}/`}>{site.name}</a>
+      <div><h1>{post.title}</h1><p class="mono">{fmt(post.date)}, {post.minutes} min read{post.draft && ', draft'}</p></div>
+    </header>
+    <main id="main"><PostBody post={post} newer={newer} older={older} /></main>
+  </div>
+</Base>
+<style>
+  header { position: relative; min-height: min(78svh, 640px); display: flex; flex-direction: column; padding: 16px clamp(20px, 4vw, 56px); border-bottom: 1px solid var(--line); overflow: hidden }
+  svg { position: absolute; inset: auto 0 0; width: 100%; height: 62% }
+  .home { position: relative; width: fit-content; padding: 10px 0; font-weight: 650; text-decoration: none }
+  header div { position: relative; margin-top: clamp(30px, 8svh, 80px) }
+  h1 { font-size: clamp(34px, 5.6vw, 82px); line-height: .98; letter-spacing: -.035em; font-weight: 640; font-stretch: 104%; max-width: 15em } p { margin-top: 18px }
+</style>

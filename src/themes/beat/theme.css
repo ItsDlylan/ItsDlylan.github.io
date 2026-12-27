@@ -1,0 +1,6 @@
+@import '@fontsource/chivo/400.css';
+@import '@fontsource/chivo/500.css';
+@import '@fontsource/chivo/700.css';
+@import '@fontsource/chivo-mono/400.css';
+body { --bg: #c9c9c4; --ink: #121211; --accent: #d91e00; --on-accent: #fff; --code: #dcdcd8; --line: #96968f; --dim: #4b4b46; --r: 2px; --h2: 700 23px/1.25 'Chivo', sans-serif; background: var(--bg); color: var(--ink); font-family: 'Chivo', sans-serif }
+.mono { font: 400 13px/1.5 'Chivo Mono', ui-monospace, monospace }

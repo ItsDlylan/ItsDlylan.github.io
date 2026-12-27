@@ -1,0 +1,26 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { wave } from '../../lib/draw';
+import { track, VOICES } from '../../lib/seed';
+import { fmt, postPaths, rootOf } from '../../lib/posts';
+import { site } from '../../data/site';
+export const getStaticPaths = postPaths;
+const { post, newer, older } = Astro.props;
+const steps = track(post.slug, post.no);
+---
+<Base post={post} themeColor="#c9c9c4">
+  <header>
+    <nav class="mono"><a href={`${rootOf(Astro.url)}/`}>{site.name}</a><span>{fmt(post.date)}, {post.minutes} min read{post.draft && ', draft'}</span></nav>
+    <div class="lcd"><svg viewBox="0 0 1400 260" preserveAspectRatio="none" aria-hidden="true" set:html={wave(steps, 1400, 260)} /></div>
+    <div class="steps" aria-hidden="true">{steps.map((v) => <i class={v ? 'on' : ''} />)}</div>
+    <h1>{post.title}</h1><p class="mono">Plays the {VOICES[(post.no - 1) % 8].toLowerCase()} on the home page.</p>
+  </header>
+  <main id="main"><PostBody post={post} newer={newer} older={older} /></main>
+</Base>
+<style>
+  header { padding: 6px clamp(14px, 3vw, 40px) 28px; border-bottom: 1px solid #121211 } nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; align-items: center } nav a { padding: 12px 0; text-decoration: none }
+  .lcd { background: #0b0c0b; border-radius: 3px; box-shadow: inset 0 0 0 1px #000, 0 1px 0 #eee } svg { display: block; width: 100%; height: clamp(90px, 17vw, 230px) } .steps { display: grid; grid-template-columns: repeat(16, 1fr); gap: 5px; margin: 8px 0 } .steps i { height: 9px; background: #a9a9a3 } .steps .on { background: #ff2a00 }
+  h1 { font-size: clamp(34px, 6vw, 88px); line-height: .97; letter-spacing: -.045em; font-weight: 700; margin-top: clamp(24px, 4vw, 52px); max-width: 14em } p { color: var(--dim); margin-top: 16px }
+</style>

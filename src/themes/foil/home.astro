@@ -1,0 +1,38 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import { guilloche } from '../../lib/draw';
+import { fmt, getPosts, rootOf } from '../../lib/posts';
+import { projects, site } from '../../data/site';
+const posts = await getPosts();
+const root = rootOf(Astro.url);
+const heads = (p: (typeof posts)[number]) => (p.entry.body?.match(/^## /gm) ?? []).length;
+const data = posts.map((p) => ({ slug: p.slug, href: `${root}/blog/${p.slug}/`, title: p.title, text: p.description, date: p.draft ? 'Draft' : fmt(p.date), no: p.no, of: posts.length, words: p.words, min: p.minutes, parts: heads(p), tags: p.tags.join(', ') }));
+---
+<Base themeColor="#08090a">
+  <main id="main" class="dark">
+    <section class="bench">
+      <div class="view"><canvas aria-hidden="true"></canvas><svg class="notes" aria-hidden="true"></svg>
+        <dl class="read" aria-hidden="true"><div><dt>Pitch</dt><dd data-r="x">0</dd></div><div><dt>Yaw</dt><dd data-r="y">0</dd></div><div><dt>Reflected light</dt><dd data-r="w">0</dd></div></dl></div>
+      <div class="side"><h1>{site.name}</h1><p>{site.intro}</p><p class="more">{site.about[0]}</p>
+        <ol>{posts.map((p, i) => <li><a href={`${root}/blog/${p.slug}/`} data-i={i}><span>{p.no}</span><strong>{p.title}</strong><small>{p.draft ? 'Draft' : fmt(p.date, { month: 'short', day: 'numeric' })}</small></a></li>)}</ol></div>
+    </section>
+    <section class="set"><h2>The full set</h2><ol>{posts.map((p) => <li><a href={`${root}/blog/${p.slug}/`}><svg viewBox="0 0 300 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".55">{guilloche(p.slug, 300, 210, 13).map((d) => <path d={d} />)}</g></svg><strong>{p.title}</strong><p>{p.description}</p><small>{p.words} words, {p.tags.join(', ')}</small></a></li>)}</ol></section>
+    <section class="rows"><h2>Built and shipped</h2><ul>{projects.map((p) => <li>{p.href ? <a href={p.href}>{p.name}</a> : <b>{p.name}</b>}<p>{p.what}</p><small>{p.stack}</small></li>)}</ul></section>
+    <section class="rows"><h2>About me</h2><div>{site.about.map((t) => <p>{t}</p>)}<p>{site.life.join('. ')}.</p></div></section>
+    <footer>{site.links.map((l) => <a href={l.href}>{l.label}</a>)}<a href="/rss.xml">RSS</a></footer>
+  </main>
+  <script type="application/json" id="cards" is:inline set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</Base>
+<script>
+  import { bench } from './bench';
+  bench();
+</script>
+<style>
+  .bench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr); height: 100svh; min-height: 640px; border-bottom: 1px solid var(--line) } .view { position: relative; overflow: hidden; border-right: 1px solid var(--line) } canvas, .notes { position: absolute; inset: 0; width: 100%; height: 100% } canvas { cursor: grab; touch-action: pan-y } canvas:active { cursor: grabbing } .notes { pointer-events: none } .notes :global(path) { stroke: #7d878c; fill: none } .notes :global(circle) { fill: #e9ebec } .notes :global(text) { fill: #e9ebec; font: 500 15px 'Barlow', sans-serif } .notes :global(.k) { fill: #98a0a4 }
+  .read { position: absolute; inset: auto 0 0; margin: 0; display: flex; border-top: 1px solid var(--line); background: #08090ad0; font-size: 15px } .read div { flex: 1; display: flex; justify-content: space-between; gap: 10px; padding: 12px 18px } .read div + div { border-left: 1px solid var(--line) } .read div:last-child { flex: 1.5 } dt { color: var(--dim) } dd { margin: 0; font-variant-numeric: tabular-nums }
+  .side { padding: clamp(18px, 2.2vw, 34px); display: flex; flex-direction: column; overflow-y: auto } h1 { font: 600 clamp(54px, 6.6vw, 104px)/.82 'Barlow Condensed', sans-serif; letter-spacing: -.025em } .side > p { margin: 18px 0 26px; font-size: 18px; line-height: 1.42; color: var(--dim); max-width: 26em } ol, ul { list-style: none; padding: 0 } .side .more { color: var(--ink); margin-top: -8px } .side ol { margin-top: auto } .side li a { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) auto; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); text-decoration: none; align-items: baseline; line-height: 1.25 } .side li span, .side li small { color: var(--dim); font-size: 15px; font-variant-numeric: tabular-nums } .side li strong { font-weight: 500; font-size: 17px } .side li a.on { border-top-color: var(--accent) } .side li a.on :is(strong, span) { color: var(--accent) } .side li a:hover strong { text-decoration: underline; text-underline-offset: 4px }
+  section:not(.bench), footer { padding: clamp(40px, 5.4vw, 80px) clamp(18px, 2.2vw, 34px) } h2 { font: 600 clamp(34px, 4vw, 58px)/.95 'Barlow Condensed', sans-serif; letter-spacing: -.015em; margin-bottom: 26px } .set ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line) } .set a { display: flex; flex-direction: column; height: 100%; background: var(--bg); padding: 0 0 18px; text-decoration: none; line-height: 1.4 } .set svg { width: 100%; height: 190px; color: #717b80; border-bottom: 1px solid var(--line) } .set a:hover svg { color: var(--accent) } .set :is(strong, p, small) { margin-inline: 16px } .set strong { font: 600 25px/1.05 'Barlow Condensed', sans-serif; margin-top: 16px } .set p { color: var(--dim); margin-block: 9px 14px; font-size: 16px } .set small { margin-top: auto; font-size: 14.5px }
+  .rows { border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 0 30px } .rows li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); gap: 4px 24px; border-top: 1px solid var(--line); padding: 13px 0; align-items: baseline } .rows li > :first-child { font-weight: 600; font-size: 20px; text-underline-offset: 4px; text-decoration-thickness: 1px } .rows small { color: var(--dim); font-size: 15px } .rows div { font-size: 20px; line-height: 1.5; max-width: 36em } .rows div p + p { margin-top: .9em } footer { border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 0 28px; padding-block: 14px 28px } footer a { padding: 12px 0 }
+  @media (max-width: 900px) { .bench { grid-template-columns: minmax(0, 1fr); height: auto } .view { height: min(118vw, 72svh); border-right: 0; border-bottom: 1px solid var(--line) } .read dt { font-size: 14px } .read div { flex-direction: column; gap: 0; padding: 8px 14px } .side ol { margin-top: 8px } .rows, .rows li { grid-template-columns: minmax(0, 1fr) } }
+</style>

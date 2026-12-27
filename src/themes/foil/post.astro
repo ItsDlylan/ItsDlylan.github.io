@@ -1,0 +1,24 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { guilloche } from '../../lib/draw';
+import { fmt, postPaths, rootOf } from '../../lib/posts';
+import { site } from '../../data/site';
+export const getStaticPaths = postPaths;
+const { post, newer, older } = Astro.props;
+---
+<Base post={post} themeColor="#08090a">
+  <div class="dark">
+    <header>
+      <svg viewBox="0 0 1400 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="f" x1="0" x2="1" y1="0" y2=".5"><stop offset="0" stop-color="#7df0ff" /><stop offset=".25" stop-color="#b9a4ff" /><stop offset=".5" stop-color="#ff9ed2" /><stop offset=".72" stop-color="#ffe28a" /><stop offset="1" stop-color="#8dffc4" /><animateTransform attributeName="gradientTransform" type="translate" values="-.35;.35;-.35" dur="14s" repeatCount="indefinite" /></linearGradient></defs><g fill="none" stroke="url(#f)" stroke-width="1">{guilloche(post.slug, 1400, 560, 26).map((d) => <path d={d} />)}</g></svg>
+      <a href={`${rootOf(Astro.url)}/`}>{site.name}</a>
+      <div><h1>{post.title}</h1><p>{fmt(post.date)}, {post.minutes} min read{post.draft && ', draft'}</p></div>
+    </header>
+    <main id="main"><PostBody post={post} newer={newer} older={older} /></main>
+  </div>
+</Base>
+<style>
+  header { position: relative; min-height: min(80svh, 660px); display: flex; flex-direction: column; justify-content: space-between; padding: 14px clamp(18px, 4vw, 56px) clamp(24px, 4vw, 48px); overflow: hidden; border-bottom: 1px solid var(--line) } svg { position: absolute; inset: 0; width: 100%; height: 100% } header::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#08090ae6 0, #08090a00 18%, #08090af0 78%) } header > a, header > div { position: relative; z-index: 1 } header > a { width: fit-content; padding: 10px 0; font-weight: 600; text-decoration: none }
+  h1 { font: 600 clamp(42px, 7.6vw, 108px)/.9 'Barlow Condensed', sans-serif; letter-spacing: -.02em; max-width: 13em } p { margin-top: 16px; font-size: 17px }
+</style>

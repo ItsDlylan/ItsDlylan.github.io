@@ -1,0 +1,20 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { fmt, iso, postPaths, rootOf } from '../../lib/posts';
+import { site } from '../../data/site';
+export const getStaticPaths = postPaths;
+const { post, newer, older } = Astro.props;
+---
+<Base post={post} themeColor="#ffffff">
+  <i class="read" aria-hidden="true"></i>
+  <header><a href={`${rootOf(Astro.url)}/`}>{site.name}</a><span>{fmt(post.date)}</span><span>{post.minutes} min, {post.words} words{post.draft && ', draft'}</span></header>
+  <main id="main"><h1 style={`view-transition-name:p-${post.slug.replace(/^\d/, 'n$&')}`}><mark>{post.title}</mark></h1><PostBody post={post} newer={newer} older={older} /></main>
+</Base>
+<style>
+  header { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 28px; padding: 8px clamp(14px, 2vw, 28px); border-bottom: 1px solid #0a0a0a; font-size: 15px; font-weight: 500; align-items: center } header a { padding: 10px 0; font-weight: 700; text-decoration: none } header span { color: var(--dim) }
+  h1 { font-size: clamp(38px, 8.2vw, 124px); line-height: .98; letter-spacing: -.05em; font-weight: 700; padding: clamp(24px, 4vw, 56px) clamp(14px, 2vw, 28px) clamp(10px, 2vw, 24px); border-bottom: 1px solid #0a0a0a } mark { background: linear-gradient(#eaff00, #eaff00) 0 58% / 100% 82% no-repeat; color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding-inline: .06em; margin-left: -.06em }
+  .read { position: fixed; inset: 0 0 auto; height: 4px; background: #0a0a0a; transform-origin: 0 0; transform: scaleX(0); z-index: 5; animation: read linear; animation-timeline: scroll() } @keyframes read { to { transform: scaleX(1) } }
+  @media (max-width: 560px) { header { grid-template-columns: 1fr auto } header span:last-child { grid-column: 1 / -1; margin-top: -8px; padding-bottom: 6px } }
+</style>

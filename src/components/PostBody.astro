@@ -1,0 +1,71 @@
+---
+/** The article itself, the share row and the next/previous links. Themes set the colours with custom properties. */
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import { rootOf, type Post } from '../lib/posts';
+interface Props { post: Post; newer?: Post; older?: Post }
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post.entry);
+const root = rootOf(Astro.url);
+---
+<div class="post">
+  {post.cover && <Image src={post.cover} alt="" widths={[640, 1080]} sizes="(max-width: 760px) 100vw, 760px" class="cover" loading="eager" />}
+  <div class="prose"><Content /></div>
+  <div class="share" data-title={post.title} data-story={`${root}/cards/${post.slug}-story.png`} data-slug={post.slug}>
+    <button type="button" data-act="share">Share</button>
+    <button type="button" data-act="copy">Copy link</button>
+    <a href={`${root}/cards/${post.slug}-story.png`} download={`${post.slug}-story.png`}>Save image for stories</a>
+    <span role="status"></span>
+  </div>
+  <nav class="more" aria-label="More posts">
+    {newer && <a href={`${root}/blog/${newer.slug}/`}><small>Newer</small>{newer.title}</a>}
+    {older && <a href={`${root}/blog/${older.slug}/`}><small>Older</small>{older.title}</a>}
+  </nav>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.share')) {
+    const say = (t: string) => { box.querySelector('[role=status]')!.textContent = t; };
+    const url = document.querySelector<HTMLLinkElement>('link[rel=canonical]')!.href, title = box.dataset.title!;
+    const copy = () => navigator.clipboard.writeText(url).then(() => say('Link copied'), () => say(url));
+    let file: File | undefined;
+    // Fetched ahead of the tap: the share sheet must open straight from it.
+    if (navigator.canShare) fetch(box.dataset.story!).then((r) => r.blob()).then((b) => { file = new File([b], `${box.dataset.slug}.png`, { type: 'image/png' }); }).catch(() => {});
+    box.addEventListener('click', (e) => {
+      const act = (e.target as HTMLElement).dataset.act;
+      if (act === 'copy') copy();
+      if (act !== 'share') return;
+      if (!navigator.share) return void copy();
+      const data: ShareData = { title, url };
+      if (file && navigator.canShare?.({ ...data, files: [file] })) data.files = [file];
+      navigator.share(data).catch((err) => { if (err.name !== 'AbortError') copy(); });
+    });
+  }
+</script>
+<style is:global>
+  .post { max-width: 760px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) 20px 72px }
+  .post .cover { display: block; width: 100%; border-radius: var(--r, 12px); margin-bottom: 36px }
+  .prose { font-size: 17.5px; line-height: 1.68; overflow-wrap: break-word }
+  .prose > * + * { margin-top: 1.15em }
+  .prose h2 { font: var(--h2); letter-spacing: var(--ls, -.01em); margin-top: 1.9em }
+  .prose h2 + * { margin-top: .6em }
+  .prose ul, .prose ol { padding-left: 1.3em }
+  .prose li + li { margin-top: .5em }
+  .prose li::marker { color: var(--accent) }
+  .prose a, .post a { text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px }
+  .prose pre { background: var(--code) !important; padding: 18px 20px; border-radius: var(--r, 12px); overflow-x: auto; font-size: 15px; line-height: 1.6 }
+  .prose code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9em }
+  .prose :not(pre) > code { background: var(--code); padding: .15em .4em; border-radius: var(--r, 6px); overflow-wrap: anywhere }
+  .dark .astro-code, .dark .astro-code span { color: var(--shiki-dark) !important }
+  .prose blockquote { margin-inline: 0; font: var(--h2) }
+  .prose table { width: 100%; border-collapse: collapse; font-size: 16px }
+  .prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line) }
+  .share { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 52px }
+  .share > button, .share > a { min-height: 46px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: var(--r, 12px); background: none; color: var(--ink); font-weight: 600; text-decoration: none; font-size: 16px; line-height: 1.4 }
+  .share > button:first-child { background: var(--ink); color: var(--bg) }
+  .share > :hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff) }
+  .share [role=status] { font-size: 15px }
+  .more { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; margin-top: 40px }
+  .more a { display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--r, 12px); font-weight: 600; line-height: 1.3; text-decoration: none }
+  .more a:hover { background: var(--accent); color: var(--on-accent, #fff) }
+  .more small { display: block; font-weight: 400; margin-bottom: 4px }
+</style>

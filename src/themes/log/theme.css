@@ -1,0 +1,5 @@
+@import '@fontsource/hanken-grotesk/400.css';
+@import '@fontsource/hanken-grotesk/500.css';
+@import '@fontsource/hanken-grotesk/700.css';
+body { --bg: #fff; --ink: #0a0a0a; --accent: #0a0a0a; --on-accent: #eaff00; --code: #f2f2f0; --line: #d2d2ce; --dim: #63635f; --mark: #eaff00; --r: 0px; --h2: 700 23px/1.25 'Hanken Grotesk', sans-serif; background: #fff; color: var(--ink); font-family: 'Hanken Grotesk', sans-serif }
+::selection { background: #eaff00; color: #000 }

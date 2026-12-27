@@ -1,0 +1,4 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/martian-mono/index.css';
+body { --bg: #050505; --ink: #f1efe8; --accent: #ffb800; --on-accent: #050505; --code: #141412; --line: #35342f; --dim: #a19e94; --r: 0px; --h2: 650 25px/1.25 'Archivo Variable', sans-serif; background: var(--bg); color: var(--ink); font-family: 'Archivo Variable', sans-serif; color-scheme: dark }
+.mono { font: 400 13px/1.5 'Martian Mono Variable', ui-monospace, monospace; letter-spacing: -.02em }

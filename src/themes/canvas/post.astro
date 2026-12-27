@@ -1,0 +1,21 @@
+---
+import './theme.css';
+import Base from '../../layouts/Base.astro';
+import PostBody from '../../components/PostBody.astro';
+import { fmt, postPaths, rootOf } from '../../lib/posts';
+import { site } from '../../data/site';
+export const getStaticPaths = postPaths;
+const { post, newer, older } = Astro.props;
+---
+<Base post={post} themeColor="#e4e6e3">
+  <main id="main"><div class="win">
+    <div class="bar mono"><a href={`${rootOf(Astro.url)}/`}>{site.name}</a><span>posts/{post.slug}.md</span></div>
+    <header><h1>{post.title}</h1><p class="mono">{fmt(post.date)}, {post.minutes} min read, {post.words} words{post.draft && ', draft'}</p></header>
+    <PostBody post={post} newer={newer} older={older} />
+  </div></main>
+</Base>
+<style>
+  main { padding: clamp(8px, 3vw, 40px); background: linear-gradient(#cfd3ce 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #cfd3ce 1px, transparent 1px) 0 0 / 40px 40px }
+  .win { max-width: 960px; margin: auto; background: var(--panel); border: 1px solid #0c0e0c } .bar { border-bottom: 1px solid #0c0e0c; display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 0 16px } .bar a { padding: 13px 0; text-decoration: none } .bar span { color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  header { max-width: 760px; margin: auto; padding: clamp(32px, 6vw, 72px) 20px 0 } h1 { font-size: clamp(32px, 5.2vw, 58px); line-height: 1.02; letter-spacing: -.045em; font-weight: 600 } p { margin-top: 18px; color: var(--dim) }
+</style>
