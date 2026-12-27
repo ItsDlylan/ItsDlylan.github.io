@@ -1,9 +1,8 @@
 ---
 title: "Our price job adds 147,000 rows a day, and then it started crawling"
 description: "Three attempts at fixing slow Postgres inserts, tested in a single day by agents in their own sandboxes. Weekly partitions won."
-date: 2026-12-24 # placeholder that keeps your order, set it to the day you publish
+date: 2026-12-27
 tags: [postgres, tcg elevate, ai agents]
-draft: true
 card:
   type: stat
   number: "147,000"
