@@ -12,7 +12,7 @@ export type Post = {
 
 /** Newest first. `no` counts up from your first post. Drafts only appear in the preview. */
 export async function getPosts(): Promise<Post[]> {
-  const all = (await getCollection('blog')).filter((e) => PREVIEW || !e.data.draft).sort((a, b) => +a.data.date - +b.data.date);
+  const all = (await getCollection('blog')).filter((e) => PREVIEW || !e.data.draft).sort((a, b) => +a.data.date - +b.data.date || a.id.localeCompare(b.id));
   return all.map((entry, i) => {
     const path = Object.keys(covers).find((k) => k.includes(`/blog/${entry.id}/`));
     const words = (entry.body ?? '').split(/\s+/).length;

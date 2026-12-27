@@ -5,6 +5,8 @@
   "license": "GPL-3.0",
   "scripts": {
     "new": "node scripts/new-post.mjs",
+    "trip": "node scripts/trip.mjs",
+    "ship": "node scripts/ship.mjs",
     "dev": "PREVIEW=1 astro dev",
     "build": "astro build",
     "build:preview": "PREVIEW=1 astro build --outDir dist-preview",

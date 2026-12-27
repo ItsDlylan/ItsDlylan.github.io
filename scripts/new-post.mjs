@@ -17,4 +17,4 @@ if (existsSync(dir)) { console.error(`${dir} already exists.`); process.exit(1);
 const now = new Date(), date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
 mkdirSync(dir, { recursive: true });
 writeFileSync(`${dir}/index.md`, `---\ntitle: ${JSON.stringify(title)}\ndescription: "One sentence. It shows under the title when the link is pasted."\ndate: ${date}\ntags: []\ndraft: true # delete this line to publish\n${CARDS[card]}---\n\nStart here.\n`);
-console.log(`${dir}/index.md\nRun npm run dev to see the post and its link preview.`);
+console.log(`${dir}/index.md\nRun npm run dev to see the post and its link preview, then npm run ship ${slug} when it is done.`);

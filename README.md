@@ -10,7 +10,15 @@ npm run new "What I learned this week" code   # or photo, quote, stat
 npm run dev
 ```
 
-Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, drafts included, and the **Link previews** view shows how the post looks in Messages, WhatsApp, Discord, X and stories. Delete the `draft: true` line and push to `main` to publish.
+Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, drafts included, and the **Link previews** view shows how the post looks in Messages, WhatsApp, Discord, X and stories. When it's done, run `npm run ship <slug>`. That dates it today, takes it out of draft, builds the site, checks the cards and prints the commands to put it live.
+
+## The trip
+
+Each published post is a town on Route 66, from Las Vegas to Joplin and then on to Chicago. A new post adds the next town to the road. `npm run trip` shows where you are, which drafts are waiting and what town is next. The towns are in `src/data/trip.json`.
+
+`CLAUDE.md` and the `new-post` skill hand all of this to Claude Code, so in a new session you can paste a post and say "add this to the blog".
+
+## Cards
 
 | Card | Shows | Fields |
 | --- | --- | --- |
@@ -32,6 +40,8 @@ Set `theme` in `src/data/site.ts` to `ascii`, `ride`, `canvas`, `beat`, `foil` o
 | --- | --- |
 | `npm run build` | Builds the live site into `dist` |
 | `npm run build:preview` | Builds all six designs into `dist-preview` |
+| `npm run trip` | Shows the stops so far, the drafts and the next town |
+| `npm run ship <slug>` | Gets a draft ready to publish |
 | `npm run check` | Checks that every card exists, has the right size and is small enough |
 | `npm run commits` | Updates the commits shown in Canvas and Log from public repositories |
 

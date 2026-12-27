@@ -10,7 +10,7 @@ export const site = {
     'I’m a full-stack engineer in Joplin, Missouri, by way of Las Vegas. I led an engineering team and shipped Laravel, React and Node apps. Now I build whole applications with coding agents, and I own two of them: Urðr and TCG Elevate.',
     'Which tools I use depends on the problem: Rust and TypeScript when speed matters, Laravel and Inertia for full-stack apps, Swift for macOS.',
   ],
-  life: ['Motorcycles', 'Piano, on a 66-key Yamaha', 'Walked on the wing of a plane in Santa Paula', 'Turned 21 alone in Copenhagen'],
+  life: ['Motorcycles', 'Walked on the wing of a plane in Santa Paula', 'Turned 21 alone in Copenhagen'],
   links: [
     { label: 'GitHub', href: 'https://github.com/ItsDlylan' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/dylanschwindt/' },

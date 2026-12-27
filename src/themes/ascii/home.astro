@@ -4,6 +4,7 @@ import figlet from 'figlet';
 import Base from '../../layouts/Base.astro';
 import { fmt, getPosts, rootOf } from '../../lib/posts';
 import { projects, site } from '../../data/site';
+import trip from '../../data/trip.json';
 const posts = await getPosts();
 const root = rootOf(Astro.url);
 /** The same title in several sizes, largest first. The scene uses the first that fits its sign. */
@@ -17,7 +18,9 @@ const lettering = (title: string) => {
   for (const width of [30, 20, 13]) { const lines: string[] = []; let l = ''; for (const w of plain.split(' ')) { if (l && (l + ' ' + w).length > width) { lines.push(l); l = w; } else l = l ? `${l} ${w}` : w; } add([...lines, l]); }
   return [...new Map(out.map((a) => [a.join('\n'), a])).values()];
 };
-const signs = posts.map((p) => ({ art: lettering(p.title), title: p.title, text: p.description, date: p.draft ? 'Draft' : fmt(p.date), min: p.minutes, href: `${root}/blog/${p.slug}/` }));
+/** Your first post is in Las Vegas and every new one is a town further on. */
+const stop = (no: number) => trip[no - 1] ?? `Stop ${no}`;
+const signs = posts.map((p) => ({ art: lettering(p.title), title: p.title, text: p.description, date: p.draft ? 'Draft' : fmt(p.date), min: p.minutes, href: `${root}/blog/${p.slug}/`, stop: stop(p.no) }));
 const big = (t: string) => figlet.textSync(t, { font: 'Slant', width: 300 }).replace(/\s+$/, '');
 const pad = Math.max(...projects.map((p) => p.name.length)) + 3;
 ---
@@ -27,9 +30,9 @@ const pad = Math.max(...projects.map((p) => p.name.length)) + 3;
       <div class="stage">
         <canvas aria-hidden="true"></canvas>
         <div class="who"><h1><span class="sr">{site.name}</span><pre class="art one" aria-hidden="true">{big(site.name)}</pre><pre class="art two" aria-hidden="true">{site.name.split(' ').map(big).join('\n')}</pre></h1><p>{site.intro}</p></div>
-        <nav class="route" aria-label="Posts, newest first"><span>Joplin, MO</span><ol>{posts.map((p, i) => <li><a href={`${root}/blog/${p.slug}/`} data-i={i}>{p.title}</a></li>)}</ol><span>Las Vegas, NV</span></nav>
+        <nav class="route" aria-label="Posts, newest first"><ol>{posts.map((p, i) => <li><a href={`${root}/blog/${p.slug}/`} data-i={i}>{p.title}<span>{stop(p.no)}</span></a></li>)}</ol></nav>
         <div class="now"><b></b><p></p><a href={signs[0].href}>Read this post</a></div>
-        <div class="hud"><span>Speed <b data-r="v">0 m/s</b></span><span>Lean <b data-r="l">0°</b></span><span>Heading <b data-r="h">270°</b></span><span>Characters <b data-r="c">0</b></span><button type="button" id="copy">Copy frame as text</button></div>
+        <button type="button" id="copy">Copy frame as text</button>
       </div>
     </section>
     <section><h2 class="sr">Built and shipped</h2><pre class="art h" aria-hidden="true">{big('Built and shipped')}</pre><ul class="rows">{projects.map((p) => <li><span class="n">{p.href ? <a href={p.href}>{p.name}</a> : p.name}<i aria-hidden="true">{'.'.repeat(pad - p.name.length + 40)}</i></span><span>{p.what}</span></li>)}</ul></section>
@@ -45,10 +48,11 @@ const pad = Math.max(...projects.map((p) => p.name.length)) + 3;
 <style>
   .ride { height: calc((var(--n) + 1) * 90svh); position: relative } .stage { position: sticky; top: 0; height: 100svh; overflow: hidden } canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer }
   .who { position: absolute; left: clamp(16px, 2.4vw, 34px); top: clamp(14px, 2vw, 26px); pointer-events: none } h1 { font-size: 0; background: #050505; width: fit-content } h1 .art { font-size: clamp(8.5px, .86vw, 14px); font-weight: 700 } .two { display: none } .who p { margin-top: 14px; max-width: 28em; background: #050505; width: fit-content; transition: opacity .3s } .away .who p { opacity: 0 }
-  .route { max-height: calc(100svh - 86px); overflow-y: auto; scrollbar-width: none; position: absolute; right: clamp(16px, 2.4vw, 34px); top: clamp(16px, 2.2vw, 30px); width: 292px; font-size: 13px; line-height: 1.45; background: #050505e8; padding: 4px 0 4px 10px } .route > span { color: var(--dim) } .route ol { list-style: none; padding: 0; margin: 0 } .route a { display: block; text-decoration: none; color: #c4c1b6; padding: 6px 0 6px 3ch; position: relative } .route a::before { content: '|'; position: absolute; left: 0; color: #77746a } .route a:hover { text-decoration: underline; text-underline-offset: 4px } .route a.on { color: var(--accent) } .route a.on::before { content: '>'; color: var(--accent); font-weight: 700 }
-  .now { position: absolute; left: clamp(16px, 2.4vw, 34px); bottom: 74px; max-width: 420px; background: #050505; border: 1px dashed #8d8a7e; padding: 14px 16px 16px; opacity: 0; visibility: hidden; transition: opacity .25s } .now.on { opacity: 1; visibility: visible } .now b { display: block; font-size: 17px; line-height: 1.3; letter-spacing: -.02em } .now p { font-size: 15px; margin: 7px 0 13px; color: #c4c1b6; line-height: 1.5 } .now a { display: inline-block; background: var(--accent); color: #050505; font-weight: 700; text-decoration: none; padding: 11px 16px } .now a:hover { background: var(--ink) }
-  .hud { position: absolute; inset: auto 0 0; background: #050505; border-top: 1px dashed #8d8a7e; display: flex; align-items: center; gap: 0 34px; padding: 0 clamp(16px, 2.4vw, 34px); font-size: 13.5px; color: var(--dim); min-height: 48px; white-space: nowrap } .hud b { color: var(--ink); font-weight: 500; display: inline-block; min-width: 7ch } .hud button { margin-left: auto; background: none; border: 0; min-height: 46px; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 4px } .hud button:hover { color: var(--ink) }
+  .route { max-height: calc(100svh - 86px); overflow-y: auto; scrollbar-width: none; position: absolute; right: clamp(16px, 2.4vw, 34px); top: clamp(16px, 2.2vw, 30px); width: 292px; font-size: 13px; line-height: 1.45; background: #050505e8; padding: 4px 0 4px 10px } .route span { display: block; color: var(--dim) } .route ol { list-style: none; padding: 0; margin: 0 } .route a { display: block; text-decoration: none; color: #c4c1b6; padding: 6px 0 6px 3ch; position: relative } .route a::before { content: '|'; position: absolute; left: 0; color: #77746a } .route a:hover { text-decoration: underline; text-underline-offset: 4px } .route a.on { color: var(--accent) } .route a.on::before { content: '>'; color: var(--accent); font-weight: 700 }
+  .now { position: absolute; left: clamp(16px, 2.4vw, 34px); bottom: 28px; max-width: 360px; z-index: 1; background: #050505; border: 1px dashed #8d8a7e; padding: 14px 16px 16px; opacity: 0; visibility: hidden; transition: opacity .25s } .now.on { opacity: 1; visibility: visible } .now b { display: block; font-size: 17px; line-height: 1.3; letter-spacing: -.02em } .now p { font-size: 15px; margin: 7px 0 13px; color: #c4c1b6; line-height: 1.5 } .now a { display: inline-block; background: var(--accent); color: #050505; font-weight: 700; text-decoration: none; padding: 11px 16px } .now a:hover { background: var(--ink) }
+  #copy { position: absolute; right: clamp(16px, 2.4vw, 34px); bottom: 20px; background: #050505; border: 0; min-height: 44px; padding: 0 10px; font-size: 13.5px; color: var(--accent); text-decoration: underline; text-underline-offset: 4px } #copy:hover { color: var(--ink) }
   section:not(.ride), footer { padding: clamp(40px, 5vw, 76px) clamp(16px, 2.4vw, 34px) } .h { font-size: clamp(6.500px, .8vw, 12px); font-weight: 700; margin-bottom: 30px } ul { list-style: none; padding: 0 } .rows li { display: grid; grid-template-columns: minmax(0, 24ch) minmax(0, 1fr); gap: 0 2ch; padding: 7px 0; font-size: 16px } .n { white-space: nowrap; overflow: hidden; font-weight: 700 } .n a { text-underline-offset: 4px; text-decoration-color: var(--accent) } .n i { font-style: normal; font-weight: 400; color: #77746a; margin-left: 1ch } .about { max-width: 68ch; font-size: 16px; line-height: 1.65 } .about p + p { margin-top: 1em } .about p:last-child { color: var(--dim) } footer { border-top: 1px dashed #6b695f; display: flex; flex-wrap: wrap; gap: 0 4ch; padding-block: 12px 26px } footer a { padding: 12px 0; text-underline-offset: 4px }
-  @media (max-width: 860px) { .route { display: none } h1 .art { font-size: min(11px, 2.7vw) } .who { right: 16px } .one { display: none } .two { display: block } .now { right: 16px; bottom: 66px } .hud span:nth-child(n + 2) { display: none } .hud { gap: 0 16px; font-size: 13px } .rows li { grid-template-columns: minmax(0, 1fr); padding: 10px 0 } .n i { display: none } .h { font-size: min(9px, 1.75vw) } }
+  @media (min-width: 1101px) and (max-width: 1240px) { .now { max-width: 318px } }
+  @media (max-width: 1100px) { .route { display: none } h1 .art { font-size: min(11px, 2.7vw) } .who { right: 16px } .one { display: none } .two { display: block } .now { right: 16px; bottom: calc(var(--dash, 220px) + 10px); padding: 11px 13px 13px } .now p { display: none } .now a { margin-top: 10px } #copy { inset: auto 0 0; margin: auto; width: fit-content } .rows li { grid-template-columns: minmax(0, 1fr); padding: 10px 0 } .n i { display: none } .h { font-size: min(9px, 1.75vw) } }
   @media (prefers-reduced-motion: reduce) { .ride { height: 100svh } }
 </style>
