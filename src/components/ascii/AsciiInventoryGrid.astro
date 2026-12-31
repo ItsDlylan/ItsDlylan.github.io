@@ -1,0 +1,29 @@
+---
+// TCG Elevate style inventory grid. Click a cell to increment quantity.
+interface Props {
+  cols?: number;
+  rows?: number;
+}
+const { cols = 6, rows = 4 } = Astro.props;
+const id = `inv-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <div class="grid" style={`display:grid;grid-template-columns:repeat(${cols},1fr);gap:0.2rem;`}></div>
+  <div style="margin-top:0.5rem;color:#a19e94;font-size:0.85em;">Click a cell to +1 qty</div>
+</div>
+<script define:vars={{ id, cols, rows }}>
+  const root = document.getElementById(id);
+  const grid = root.querySelector('.grid');
+  for (let i = 0; i < cols * rows; i++) {
+    const cell = document.createElement('div');
+    cell.style.cssText = 'border:1px solid #6b695f;padding:0.4rem;text-align:center;cursor:pointer;min-height:2rem;';
+    cell.textContent = '0';
+    cell.onclick = () => {
+      const n = parseInt(cell.textContent) + 1;
+      cell.textContent = n;
+      cell.style.background = n > 0 ? '#1a1500' : '';
+      cell.style.color = n > 3 ? '#ffb800' : '#f1efe8';
+    };
+    grid.appendChild(cell);
+  }
+</script>

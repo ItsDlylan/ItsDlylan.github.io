@@ -17,11 +17,11 @@ pre { margin:0; white-space:pre-wrap; }
 </head>
 <body>
 <h1>ASCII Interactive Component Gallery</h1>
-<p>Self-contained examples. Copy any block into a Markdown post or use the matching .astro component.</p>
+<p>Self-contained examples. Copy any block into a Markdown post or use the matching .astro component. 30+ components total.</p>
 
 <div class="section">
 <h2>Terminal Typer</h2>
-<pre id="typer">&gt; ready</pre>
+<pre id="typer">> ready</pre>
 <button onclick="startTyper()">▶ Type</button>
 <button onclick="document.getElementById('typer').textContent='> ready'">↺ Reset</button>
 <script>
@@ -191,6 +191,157 @@ function flipCard(){
 </script>
 </div>
 
-<p style="color:#a19e94;margin-top:2rem;">More variations live in the .astro files. Copy any of the blocks above into a post, or import the matching component.</p>
+<div class="section">
+<h2>Agent Lifecycle</h2>
+<pre id="life">▶ spawn agent\n  work in isolated worktree\n  agent finishes\n  merge or discard</pre>
+<button onclick="cycleLife()">Next step</button>
+<script>
+const steps = ['spawn agent','work in isolated worktree','agent finishes','merge or discard'];
+let li = 0;
+function cycleLife(){
+  li = (li+1)%steps.length;
+  document.getElementById('life').textContent = steps.map((s,i)=> (i===li?'▶ ':'  ')+s).join('\n');
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Timeline</h2>
+<pre>idea ──● prototype ──● ship ──● iterate</pre>
+</div>
+
+<div class="section">
+<h2>Heatmap</h2>
+<pre id="heat"></pre>
+<script>
+const shades = ['░','▒','▓','█'];
+let grid = Array(4).fill(0).map(()=>Array(12).fill(0).map(()=>Math.floor(Math.random()*4)));
+document.getElementById('heat').textContent = grid.map(row=>row.map(v=>shades[v]).join('')).join('\n');
+</script>
+</div>
+
+<div class="section">
+<h2>Countdown / Progress</h2>
+<pre id="count">0/50 followers\n[░░░░░░░░░░░░░░░░░░░░]</pre>
+<button onclick="incCount()">+1</button>
+<script>
+let n = 0;
+function incCount(){
+  if(n<50) n++;
+  const filled = Math.round((n/50)*20);
+  document.getElementById('count').textContent = n+'/50 followers\n['+'█'.repeat(filled)+'░'.repeat(20-filled)+']';
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Binary Scroll</h2>
+<pre id="bin" style="color:#a19e94;height:3rem;overflow:hidden;"></pre>
+<script>
+let lines = Array(3).fill('');
+setInterval(()=>{
+  lines.shift();
+  lines.push(Array(24).fill(0).map(()=>Math.random()>0.5?'1':'0').join(''));
+  document.getElementById('bin').textContent = lines.join('\n');
+}, 140);
+</script>
+</div>
+
+<div class="section">
+<h2>Toggle List</h2>
+<div id="tlist"></div>
+<script>
+['write post','add component','ship','share'].forEach(text=>{
+  const row = document.createElement('div');
+  row.style.cssText = 'cursor:pointer;padding:0.15rem 0;';
+  row.innerHTML = '<span>□</span> '+text;
+  row.onclick = ()=>{
+    const on = row.querySelector('span').textContent === '■';
+    row.querySelector('span').textContent = on ? '□' : '■';
+    row.style.color = on ? '#f1efe8' : '#ffb800';
+  };
+  document.getElementById('tlist').appendChild(row);
+});
+</script>
+</div>
+
+<div class="section">
+<h2>Progress Ring</h2>
+<pre>●●●●●○○○  65%</pre>
+</div>
+
+<div class="section">
+<h2>Status Lights</h2>
+<pre id="lights"></pre>
+<script>
+const states = ['● READY','● WORKING','● DONE'];
+let si = 0;
+setInterval(()=>{
+  document.getElementById('lights').innerHTML = states.map((s,i)=>`<span style="color:${i===si?'#ffb800':'#35342f'}">${s}</span>`).join('  ');
+  si = (si+1)%states.length;
+}, 800);
+</script>
+</div>
+
+<div class="section">
+<h2>Slider Meter</h2>
+<div>ENERGY</div>
+<pre id="meter"></pre>
+<input type="range" min="0" max="100" value="45" oninput="renderMeter(this.value)">
+<script>
+function renderMeter(v){
+  const f = Math.round(v/5);
+  document.getElementById('meter').textContent = '█'.repeat(f)+'░'.repeat(20-f)+' '+v;
+}
+renderMeter(45);
+</script>
+</div>
+
+<div class="section">
+<h2>Step Counter</h2>
+<pre id="steps">● plan\n○ build\n○ test\n○ ship</pre>
+<button onclick="nextStep()">Next</button>
+<script>
+const st = ['plan','build','test','ship'];
+let si2 = 0;
+function nextStep(){
+  if(si2<st.length-1) si2++;
+  document.getElementById('steps').textContent = st.map((s,i)=>(i<=si2?'● ':'○ ')+s).join('\n');
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Randomizer</h2>
+<pre id="rand"></pre>
+<button onclick="randomize()">Randomize</button>
+<script>
+const rchars = '█░▓─│●○';
+function randomize(){
+  let lines = [];
+  for(let r=0;r<4;r++){
+    let line = '';
+    for(let c=0;c<16;c++) line += rchars[Math.floor(Math.random()*rchars.length)];
+    lines.push(line);
+  }
+  document.getElementById('rand').textContent = lines.join('\n');
+}
+randomize();
+</script>
+</div>
+
+<div class="section">
+<h2>Progress Steps</h2>
+<pre>● ── ● ── ○ ── ○ ── ○</pre>
+</div>
+
+<div class="section">
+<h2>Data Rain (static sample)</h2>
+<pre style="color:#ffb800;line-height:1.1;">█ ░ 0 1 █
+0 ▓ 1 ─ ░
+1 █ ░ 0 ▓</pre>
+</div>
+
+<p style="color:#a19e94;margin-top:2rem;">Copy any of the blocks above into a post, or import the matching .astro component from this folder.</p>
 </body>
 </html>

@@ -1,0 +1,27 @@
+---
+// Simple show / booth schedule. Click to mark done.
+const shows = [
+  { name: 'Rogers', date: 'Jan 9-10', status: 'upcoming' },
+  { name: 'Regional A', date: 'Feb', status: 'planned' },
+  { name: 'Regional B', date: 'Mar', status: 'planned' }
+];
+const id = `show-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <div class="list"></div>
+</div>
+<script define:vars={{ id, shows }}>
+  const root = document.getElementById(id);
+  const list = root.querySelector('.list');
+  shows.forEach(s => {
+    const row = document.createElement('div');
+    row.style.cssText = 'padding:0.3rem 0;cursor:pointer;';
+    row.innerHTML = `<span class="dot">○</span> ${s.name} <span style="color:#a19e94">${s.date}</span>`;
+    row.onclick = () => {
+      const done = row.querySelector('.dot').textContent === '●';
+      row.querySelector('.dot').textContent = done ? '○' : '●';
+      row.style.color = done ? '#f1efe8' : '#ffb800';
+    };
+    list.appendChild(row);
+  });
+</script>

@@ -1,0 +1,23 @@
+---
+// Clip stack / timeline for Takt-style posts.
+const id = `vid-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+  <div style="margin-top:0.5rem;display:flex;gap:0.4rem;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;">Add clip</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;">Clear</button>
+  </div>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const [add, clear] = root.querySelectorAll('button');
+  let clips = ['intro'];
+  function render() {
+    out.textContent = clips.map((c,i) => `[${i+1}] ${c}`).join(' ─ ');
+  }
+  add.onclick = () => { clips.push('clip-' + (clips.length+1)); render(); };
+  clear.onclick = () => { clips = ['intro']; render(); };
+  render();
+</script>

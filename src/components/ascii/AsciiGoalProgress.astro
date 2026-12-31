@@ -1,0 +1,27 @@
+---
+// Progress toward a goal (followers, capital, shows).
+interface Props {
+  current?: number;
+  target?: number;
+  label?: string;
+}
+const { current = 50, target = 50000, label = 'followers' } = Astro.props;
+const id = `goal-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+  <button style="margin-top:0.4rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;">+100</button>
+</div>
+<script define:vars={{ id, current, target, label }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const btn = root.querySelector('button');
+  let n = current;
+  function render() {
+    const pct = Math.min(1, n/target);
+    const filled = Math.round(pct * 20);
+    out.textContent = `${n.toLocaleString()} / ${target.toLocaleString()} ${label}\n[${'█'.repeat(filled)}${'░'.repeat(20-filled)}] ${Math.round(pct*100)}%`;
+  }
+  btn.onclick = () => { n = Math.min(target, n+100); render(); };
+  render();
+</script>

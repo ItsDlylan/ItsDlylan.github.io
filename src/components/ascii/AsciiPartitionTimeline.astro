@@ -1,0 +1,24 @@
+---
+// Weekly partitions filling over time.
+const id = `ptl-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+  <button style="margin-top:0.5rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;">Next week</button>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const btn = root.querySelector('button');
+  const weeks = ['W1','W2','W3','W4'];
+  let filled = [0,0,0,0];
+  function render() {
+    out.textContent = weeks.map((w,i) => w + ' ' + '█'.repeat(filled[i]) + '░'.repeat(12-filled[i])).join('\n');
+  }
+  btn.onclick = () => {
+    const i = filled.findIndex(f => f < 12);
+    if (i >= 0) filled[i] = Math.min(12, filled[i]+3);
+    render();
+  };
+  render();
+</script>
