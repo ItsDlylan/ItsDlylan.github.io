@@ -1,0 +1,20 @@
+---
+// Multi-step profit waterfall.
+interface Props {
+  buy?: number;
+  fees?: number;
+  sell?: number;
+}
+const { buy = 40, fees = 12, sell = 120 } = Astro.props;
+const id = `water-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id, buy, fees, sell }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const net = sell - buy - fees;
+  const bar = (n: number) => '█'.repeat(Math.max(1, Math.round(n/8)));
+  out.textContent = `buy     $${buy}  ${bar(buy)}\nfees    $${fees}  ${bar(fees)}\nsell    $${sell} ${bar(sell)}\nnet     $${net}  ${bar(net)}`;
+</script>

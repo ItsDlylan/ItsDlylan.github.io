@@ -1,0 +1,22 @@
+---
+// Visual of isolated worktrees / sandboxes.
+const id = `tree-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+  <button style="margin-top:0.5rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;">Spawn isolated</button>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const btn = root.querySelector('button');
+  let trees = ['main'];
+  function render() {
+    out.textContent = trees.map((t,i) => (i===0?'└─ ':'  └─ ') + t + (i>0?' (isolated)':'')).join('\n');
+  }
+  btn.onclick = () => {
+    trees.push('wt-' + (trees.length));
+    render();
+  };
+  render();
+</script>
