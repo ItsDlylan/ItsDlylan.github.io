@@ -1,0 +1,21 @@
+---
+// Visual profit split for trade posts.
+interface Props {
+  buy?: number;
+  sell?: number;
+  split?: number;
+}
+const { buy = 40, sell = 120, split = 0.6 } = Astro.props;
+const id = `profit-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id, buy, sell, split }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const profit = sell - buy;
+  const yours = Math.round(profit * split);
+  const bar = '█'.repeat(Math.round(split*20)) + '░'.repeat(20-Math.round(split*20));
+  out.textContent = `buy $${buy} → sell $${sell}\nprofit $${profit}\nyours [${bar}] $${yours}`;
+</script>

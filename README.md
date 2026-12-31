@@ -16,21 +16,29 @@ Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, dr
 
 When writing or editing a post, look in `src/components/ascii/` for drop-in interactive components that fit the ASCII theme. Recommend or insert them where they help explain a process, metric, trail, or agent workflow.
 
-Available components:
+**Core**
+- **AsciiTerminal.astro** / **AsciiTyper.astro** — typing terminal with play/pause/reset.
+- **AsciiBars.astro** / **AsciiBar.astro** — character bars for numbers (partitions, growth, splits).
+- **AsciiTradeChain.astro** — expandable collection-buy → trade → sale trail.
+- **AsciiCanvasTiles.astro** — spawnable terminal/browser tiles (mini Urðr).
+- **AsciiTripProgress.astro** — Route 66 towns that light up as you "ship".
+- **AsciiGrid.astro** — toggleable cells or spawnable tiles.
 
-- **AsciiTerminal.astro** / **AsciiTyper.astro** — typing terminal with play/pause/reset. Good for ship logs, agent steps, or command sequences. Pass a `lines` array.
-- **AsciiBars.astro** / **AsciiBar.astro** — character bars for numbers (weekly partitions, growth, splits). Configurable labels, max, and style (`block` / `shade` / `dot`).
-- **AsciiTradeChain.astro** — expandable collection-buy → trade → sale trail. Useful for TCG Elevate posts.
-- **AsciiCanvasTiles.astro** — spawnable terminal/browser/note tiles. Mini version of Urðr / AgentCanvas.
-- **AsciiTripProgress.astro** — Route 66 towns that light up as you "ship". Fits the blog's trip metaphor.
-- **AsciiGrid.astro** — toggleable cells or spawnable tiles (`mode="toggle"` or `mode="spawn"`).
+**More**
+- **AsciiDataRain.astro**, **AsciiScanline.astro**, **AsciiSparkline.astro**, **AsciiGauge.astro**
+- **AsciiWordRecall.astro**, **AsciiFallingPile.astro**, **AsciiProfitSplit.astro**
+- **AsciiAgentLifecycle.astro**, **AsciiTimeline.astro**, **AsciiHeatmap.astro**
+- **AsciiWaveform.astro**, **AsciiCountdown.astro**, **AsciiBinaryScroll.astro**
+- **AsciiTypewriterChoices.astro**, **AsciiConceptCard.astro**, **AsciiPartitionFill.astro**
+
+Full list and notes are in `src/components/ascii/README.md`. A self-contained live gallery with copy-paste examples is at `src/components/ascii/gallery.html`.
 
 How to use them (site currently uses Markdown, not MDX):
 
 1. Import the component in the active theme's `post.astro` (or a shared layout) and render it when the post needs it, or
 2. Embed the equivalent raw HTML + `<script>` directly in the Markdown post (Astro allows it).
 
-All components pause when off-screen, give the user controls, avoid unnecessary canvas/`requestAnimationFrame`, and use the theme colors. See `src/components/ascii/README.md` for details. When an AI is helping write a post, suggest 1–2 of these that match the topic instead of inventing new visuals.
+All components pause when off-screen, give the user controls, avoid unnecessary canvas/`requestAnimationFrame`, and use the theme colors. When an AI is helping write a post, suggest 1–2 of these that match the topic instead of inventing new visuals.
 
 ## The trip
 

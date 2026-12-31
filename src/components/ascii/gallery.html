@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCII Interactive Component Gallery</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body { background:#050505; color:#f1efe8; font:15px/1.5 'Geist Mono',monospace; margin:0; padding:1.5rem; }
+h1 { color:#ffb800; font-weight:500; }
+.section { border:1px solid #35342f; padding:1rem; margin:1.2rem 0; background:#0a0a0a; }
+.section h2 { margin:0 0 0.6rem; color:#ffb800; font-size:1rem; }
+button, input[type=range], input[type=text] { background:#111; color:#f1efe8; border:1px solid #6b695f; padding:0.3rem 0.6rem; font-family:inherit; margin:0.2rem; }
+pre { margin:0; white-space:pre-wrap; }
+.accent { color:#ffb800; }
+</style>
+</head>
+<body>
+<h1>ASCII Interactive Component Gallery</h1>
+<p>Self-contained examples. Copy any block into a Markdown post or use the matching .astro component.</p>
+
+<div class="section">
+<h2>Terminal Typer</h2>
+<pre id="typer">&gt; ready</pre>
+<button onclick="startTyper()">▶ Type</button>
+<button onclick="document.getElementById('typer').textContent='> ready'">↺ Reset</button>
+<script>
+function startTyper(){
+  const el = document.getElementById('typer');
+  const lines = ['> npm run ship', '> building cards...', '> ready'];
+  let li=0, ci=0;
+  const t = setInterval(()=>{
+    if(li>=lines.length){clearInterval(t);return;}
+    if(ci<lines[li].length){ el.textContent = lines.slice(0,li).join('\n')+'\n'+lines[li].slice(0,++ci); }
+    else { li++; ci=0; }
+  },45);
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Character Bars</h2>
+<pre id="bars"></pre>
+<input type="range" id="barSlider" min="0" max="100" value="60" oninput="renderBars(this.value)">
+<script>
+function renderBars(v){
+  const filled = Math.round(v/5);
+  document.getElementById('bars').textContent = 'W1 ' + '█'.repeat(filled) + '░'.repeat(20-filled) + '  ' + v;
+}
+renderBars(60);
+</script>
+</div>
+
+<div class="section">
+<h2>Trade Chain</h2>
+<pre id="chain">Charizard ← $40\n→ trade\n→ sale $120</pre>
+<button onclick="document.getElementById('chain').textContent='Full trail:\ncollection buy → trade A → eBay sale\nrefund path separate'">Expand</button>
+</div>
+
+<div class="section">
+<h2>Canvas Tiles</h2>
+<div id="tiles" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.3rem;min-height:3rem;"></div>
+<button onclick="spawn('TERM')">Spawn Terminal</button>
+<button onclick="spawn('BROWSER')">Spawn Browser</button>
+<button onclick="document.getElementById('tiles').innerHTML=''">Clear</button>
+<script>
+function spawn(t){
+  const d = document.createElement('div');
+  d.textContent = t;
+  d.style.cssText = 'border:1px solid #6b695f;padding:0.4rem;text-align:center;cursor:pointer;';
+  d.onclick = () => d.style.background = d.style.background ? '' : '#1a1500';
+  document.getElementById('tiles').appendChild(d);
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Trip Progress</h2>
+<pre id="trip"></pre>
+<button onclick="shipNext()">Ship next</button>
+<script>
+const towns = ['Las Vegas','Kingman','Flagstaff','Joplin','Chicago'];
+let shipped = 1;
+function renderTrip(){
+  document.getElementById('trip').innerHTML = towns.map((t,i)=>`<span style="color:${i<shipped?'#ffb800':'#a19e94'}">${t}</span>`).join(' ── ');
+}
+function shipNext(){ if(shipped<towns.length) shipped++; renderTrip(); }
+renderTrip();
+</script>
+</div>
+
+<div class="section">
+<h2>Word Recall</h2>
+<div id="recallPrompt">Type the word for: running agents so they cannot clobber each other’s files</div>
+<input id="recallInput" type="text" placeholder="type the word">
+<div id="recallResult"></div>
+<button onclick="checkRecall()">Check</button>
+<script>
+function checkRecall(){
+  const ok = document.getElementById('recallInput').value.trim().toLowerCase() === 'isolation';
+  document.getElementById('recallResult').innerHTML = ok ? '<span class="accent">✓ correct</span>' : '<span style="color:#ff6b6b">✗ isolation</span>';
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Falling Pile</h2>
+<pre id="pile"></pre>
+<button onclick="drop()">Drop more</button>
+<script>
+const cols = 24; let heights = Array(cols).fill(0);
+function renderPile(){
+  const rows = 5;
+  let lines = Array(rows).fill('').map(()=>' '.repeat(cols));
+  for(let c=0;c<cols;c++){
+    for(let h=0;h<heights[c];h++){
+      const r = rows-1-h;
+      if(r>=0) lines[r] = lines[r].substring(0,c)+'█'+lines[r].substring(c+1);
+    }
+  }
+  document.getElementById('pile').textContent = lines.join('\n');
+}
+function drop(){
+  for(let i=0;i<5;i++) heights[Math.floor(Math.random()*cols)] = Math.min(5, heights[Math.floor(Math.random()*cols)]+1);
+  renderPile();
+}
+renderPile();
+</script>
+</div>
+
+<div class="section">
+<h2>Profit Split</h2>
+<pre id="profit"></pre>
+<script>
+document.getElementById('profit').textContent = 'buy $40 → sell $120\nprofit $80\nyours [████████████░░░░░░░░] $48';
+</script>
+</div>
+
+<div class="section">
+<h2>Scanline + Glitch</h2>
+<div style="position:relative;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre id="glitch" style="margin:0;position:relative;z-index:1;">SYSTEM READY</pre>
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,184,0,0.06) 2px,rgba(255,184,0,0.06) 4px);pointer-events:none;"></div>
+</div>
+<button onclick="doGlitch()">Glitch</button>
+<script>
+function doGlitch(){
+  const el = document.getElementById('glitch');
+  const t = 'SYSTEM READY';
+  el.textContent = t.split('').map(c=>Math.random()>0.6?String.fromCharCode(33+Math.random()*90):c).join('');
+  setTimeout(()=>el.textContent=t, 160);
+}
+</script>
+</div>
+
+<div class="section">
+<h2>Sparkline</h2>
+<pre id="spark"></pre>
+<script>
+const vals = [2,4,3,7,5,8,4,6,3];
+const max = Math.max(...vals);
+const chars = ['▁','▂','▃','▄','▅','▆','▇','█'];
+document.getElementById('spark').textContent = vals.map(v=>chars[Math.round((v/max)*7)]).join('');
+</script>
+</div>
+
+<div class="section">
+<h2>Waveform</h2>
+<pre id="wave" style="color:#ffb800;"></pre>
+<script>
+const wchars = ['▁','▂','▃','▄','▅','▆','▇','█'];
+let wt = 0;
+setInterval(()=>{
+  let line = '';
+  for(let i=0;i<22;i++) line += wchars[Math.floor(Math.abs(Math.sin(wt+i*0.4))*7)];
+  document.getElementById('wave').textContent = line;
+  wt += 0.12;
+}, 90);
+</script>
+</div>
+
+<div class="section">
+<h2>Concept Card (click to flip)</h2>
+<pre id="ccard" style="border:1px solid #35342f;padding:1rem;text-align:center;cursor:pointer;" onclick="flipCard()">ISOLATION</pre>
+<script>
+let flipped = false;
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('ccard').textContent = flipped ? 'agents cannot clobber each other’s files' : 'ISOLATION';
+}
+</script>
+</div>
+
+<p style="color:#a19e94;margin-top:2rem;">More variations live in the .astro files. Copy any of the blocks above into a post, or import the matching component.</p>
+</body>
+</html>

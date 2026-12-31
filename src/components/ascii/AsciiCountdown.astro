@@ -1,0 +1,25 @@
+---
+// Simple countdown or progress to a number.
+interface Props {
+  target?: number;
+  label?: string;
+}
+const { target = 50, label = 'followers' } = Astro.props;
+const id = `count-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+  <button style="margin-top:0.4rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;">+1</button>
+</div>
+<script define:vars={{ id, target, label }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const btn = root.querySelector('button');
+  let n = 0;
+  function render() {
+    const bar = '█'.repeat(Math.round((n/target)*20)) + '░'.repeat(20-Math.round((n/target)*20));
+    out.textContent = `${n}/${target} ${label}\n[${bar}]`;
+  }
+  btn.onclick = () => { if (n < target) n++; render(); };
+  render();
+</script>

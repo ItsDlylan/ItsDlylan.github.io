@@ -1,0 +1,37 @@
+---
+// Type-the-word recall. For vocab-style posts.
+const words = [
+  { p: 'running agents so they cannot clobber each other’s files', w: 'isolation' },
+  { p: 'the property that steers a model toward a specific style', w: 'specificity' },
+  { p: 'weekly partitions that keep insert indexes small', w: 'pruning' }
+];
+const id = `recall-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <div class="prompt"></div>
+  <input type="text" placeholder="type the word" style="margin-top:0.5rem;width:100%;max-width:16rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem;font-family:inherit;">
+  <div class="result" style="margin-top:0.4rem;min-height:1.2rem;"></div>
+  <div style="margin-top:0.6rem;display:flex;gap:0.5rem;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;">Check</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;">Next</button>
+  </div>
+</div>
+<script define:vars={{ id, words }}>
+  const root = document.getElementById(id);
+  const prompt = root.querySelector('.prompt');
+  const input = root.querySelector('input');
+  const result = root.querySelector('.result');
+  const [check, next] = root.querySelectorAll('button');
+  let idx = 0;
+  function load() {
+    prompt.textContent = 'Type the word for: ' + words[idx].p;
+    input.value = '';
+    result.textContent = '';
+  }
+  check.onclick = () => {
+    const ok = input.value.trim().toLowerCase() === words[idx].w;
+    result.innerHTML = ok ? '<span style="color:#ffb800">✓ correct</span>' : '<span style="color:#ff6b6b">✗ ' + words[idx].w + '</span>';
+  };
+  next.onclick = () => { idx = (idx+1)%words.length; load(); };
+  load();
+</script>

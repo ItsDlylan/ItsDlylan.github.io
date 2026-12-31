@@ -1,0 +1,20 @@
+---
+// Scrolling binary / hex stream.
+const id = `bin-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#a19e94;border:1px solid #35342f;padding:0.4rem;background:#050505;height:3.5rem;overflow:hidden;">
+  <pre class="out" style="margin:0;white-space:pre;"></pre>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  let lines = Array(3).fill('');
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, {threshold:0.1}).observe(root);
+  setInterval(() => {
+    if (!visible) return;
+    lines.shift();
+    lines.push(Array(28).fill(0).map(() => Math.random()>0.5?'1':'0').join(''));
+    out.textContent = lines.join('\n');
+  }, 120);
+</script>

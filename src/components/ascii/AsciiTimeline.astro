@@ -1,0 +1,16 @@
+---
+// Horizontal or vertical timeline of events.
+interface Props {
+  events?: string[];
+}
+const { events = ['idea','prototype','ship','iterate'] } = Astro.props;
+const id = `time-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id, events }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  out.textContent = events.map((e,i) => (i===0?'●':'──●') + ' ' + e).join('  ');
+</script>

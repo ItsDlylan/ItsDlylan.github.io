@@ -1,0 +1,25 @@
+---
+// Animated waveform bars.
+const id = `wave-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;border:1px solid #35342f;padding:0.5rem;background:#050505;height:4rem;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const chars = ['▁','▂','▃','▄','▅','▆','▇','█'];
+  let t = 0;
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, {threshold:0.1}).observe(root);
+  setInterval(() => {
+    if (!visible) return;
+    let line = '';
+    for (let i = 0; i < 24; i++) {
+      const v = Math.abs(Math.sin(t + i*0.4)) * 7;
+      line += chars[Math.floor(v)];
+    }
+    out.textContent = line;
+    t += 0.15;
+  }, 80);
+</script>

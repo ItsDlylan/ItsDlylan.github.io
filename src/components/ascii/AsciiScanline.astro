@@ -1,0 +1,23 @@
+---
+// CRT scanline + glitch overlay. Pass text to glitch.
+interface Props {
+  text?: string;
+}
+const { text = 'SYSTEM READY' } = Astro.props;
+const id = `scan-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;position:relative;overflow:hidden;aspect-ratio:16/4;">
+  <pre class="base" style="margin:0;position:relative;z-index:1;">{text}</pre>
+  <div class="lines" style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,184,0,0.06) 2px,rgba(255,184,0,0.06) 4px);pointer-events:none;"></div>
+  <button style="margin-top:0.6rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;">Glitch</button>
+</div>
+<script define:vars={{ id, text }}>
+  const root = document.getElementById(id);
+  const base = root.querySelector('.base');
+  const btn = root.querySelector('button');
+  btn.onclick = () => {
+    const glitch = text.split('').map(c => Math.random()>0.7 ? String.fromCharCode(33+Math.random()*90) : c).join('');
+    base.textContent = glitch;
+    setTimeout(() => base.textContent = text, 180);
+  };
+</script>
