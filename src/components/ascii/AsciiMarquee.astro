@@ -1,0 +1,24 @@
+---
+// Scrolling text marquee.
+interface Props {
+  text?: string;
+}
+const { text = 'SHIP  ─  ITERATE  ─  SHIP  ─  ' } = Astro.props;
+const id = `marq-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;border:1px solid #35342f;padding:0.4rem;background:#050505;overflow:hidden;white-space:nowrap;">
+  <span class="inner"></span>
+</div>
+<script define:vars={{ id, text }}>
+  const root = document.getElementById(id);
+  const inner = root.querySelector('.inner');
+  inner.textContent = text.repeat(4);
+  let pos = 0;
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, {threshold:0.1}).observe(root);
+  setInterval(() => {
+    if (!visible) return;
+    pos = (pos + 1) % text.length;
+    inner.style.transform = `translateX(-${pos}ch)`;
+  }, 80);
+</script>

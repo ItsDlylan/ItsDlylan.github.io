@@ -14,7 +14,7 @@ Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, dr
 
 ### Interactive ASCII components
 
-When writing or editing a post, look in `src/components/ascii/` for drop-in interactive components that fit the ASCII theme. Recommend or insert them where they help explain a process, metric, trail, or agent workflow.
+When writing or editing a post, look in `src/components/ascii/` for drop-in interactive components that fit the ASCII theme (30+ available). Recommend or insert them where they help explain a process, metric, trail, or agent workflow.
 
 **Core**
 - **AsciiTerminal.astro** / **AsciiTyper.astro** — typing terminal with play/pause/reset.
@@ -30,6 +30,9 @@ When writing or editing a post, look in `src/components/ascii/` for drop-in inte
 - **AsciiAgentLifecycle.astro**, **AsciiTimeline.astro**, **AsciiHeatmap.astro**
 - **AsciiWaveform.astro**, **AsciiCountdown.astro**, **AsciiBinaryScroll.astro**
 - **AsciiTypewriterChoices.astro**, **AsciiConceptCard.astro**, **AsciiPartitionFill.astro**
+- **AsciiProgressRing.astro**, **AsciiRadar.astro**, **AsciiToggleList.astro**, **AsciiMarquee.astro**
+- **AsciiStatusLights.astro**, **AsciiSliderMeter.astro**, **AsciiBlinkText.astro**
+- **AsciiStepCounter.astro**, **AsciiRandomizer.astro**, **AsciiProgressSteps.astro**
 
 Full list and notes are in `src/components/ascii/README.md`. A self-contained live gallery with copy-paste examples is at `src/components/ascii/gallery.html`.
 

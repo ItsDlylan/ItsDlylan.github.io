@@ -1,0 +1,18 @@
+---
+// Status lights that cycle or can be clicked.
+const id = `lights-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const states = ['● READY', '● WORKING', '● DONE'];
+  const colors = ['#a19e94', '#ffb800', '#ffb800'];
+  let i = 0;
+  setInterval(() => {
+    out.innerHTML = states.map((s, idx) => `<span style="color:${idx===i?colors[idx]:'#35342f'}">${s}</span>`).join('  ');
+    i = (i+1)%states.length;
+  }, 900);
+</script>

@@ -1,0 +1,25 @@
+---
+// Labeled meter controlled by a slider.
+interface Props {
+  label?: string;
+  max?: number;
+}
+const { label = 'ENERGY', max = 100 } = Astro.props;
+const id = `meter-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <div>{label}</div>
+  <pre class="out" style="margin:0.3rem 0;"></pre>
+  <input type="range" min="0" max={max} value="50" style="width:100%;max-width:16rem;accent-color:#ffb800;">
+</div>
+<script define:vars={{ id, max }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const slider = root.querySelector('input');
+  function render(v) {
+    const filled = Math.round((v/max)*20);
+    out.textContent = '█'.repeat(filled) + '░'.repeat(20-filled) + ' ' + v;
+  }
+  slider.oninput = () => render(+slider.value);
+  render(50);
+</script>
