@@ -1,0 +1,21 @@
+---
+// Circular progress made of characters.
+interface Props {
+  value?: number;
+  max?: number;
+}
+const { value = 65, max = 100 } = Astro.props;
+const id = `ring-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;text-align:center;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id, value, max }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const pct = Math.min(1, value/max);
+  const steps = 8;
+  const filled = Math.round(pct * steps);
+  const ring = '●'.repeat(filled) + '○'.repeat(steps - filled);
+  out.textContent = ring + '  ' + Math.round(pct*100) + '%';
+</script>

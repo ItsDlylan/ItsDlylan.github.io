@@ -1,0 +1,21 @@
+---
+// Horizontal progress steps.
+interface Props {
+  total?: number;
+  current?: number;
+}
+const { total = 5, current = 2 } = Astro.props;
+const id = `psteps-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id, total, current }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  let s = '';
+  for (let i = 1; i <= total; i++) {
+    s += (i <= current ? '●' : '○') + (i < total ? ' ── ' : '');
+  }
+  out.textContent = s;
+</script>

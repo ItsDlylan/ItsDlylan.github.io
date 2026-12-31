@@ -1,0 +1,19 @@
+---
+// Blinking accent text.
+interface Props {
+  text?: string;
+}
+const { text = 'LIVE' } = Astro.props;
+const id = `blink-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;">
+  <span class="txt">{text}</span>
+</div>
+<style>
+  @keyframes blink { 50% { opacity: 0.2; } }
+</style>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const span = root.querySelector('.txt');
+  span.style.animation = 'blink 1.2s step-end infinite';
+</script>

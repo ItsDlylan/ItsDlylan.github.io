@@ -1,0 +1,23 @@
+---
+// Step counter that advances on click.
+interface Props {
+  steps?: string[];
+}
+const { steps = ['plan','build','test','ship'] } = Astro.props;
+const id = `steps-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <pre class="out" style="margin:0;"></pre>
+  <button style="margin-top:0.4rem;background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;">Next</button>
+</div>
+<script define:vars={{ id, steps }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const btn = root.querySelector('button');
+  let i = 0;
+  function render() {
+    out.textContent = steps.map((s, idx) => (idx <= i ? '● ' : '○ ') + s).join('\n');
+  }
+  btn.onclick = () => { if (i < steps.length-1) i++; render(); };
+  render();
+</script>

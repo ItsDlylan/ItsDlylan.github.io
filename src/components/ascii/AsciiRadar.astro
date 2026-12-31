@@ -1,0 +1,21 @@
+---
+// Simple radar sweep style bars.
+const id = `radar-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;border:1px solid #35342f;padding:0.5rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const bars = [2,5,3,7,4,6,8,3,5,2];
+  let offset = 0;
+  let visible = true;
+  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, {threshold:0.1}).observe(root);
+  setInterval(() => {
+    if (!visible) return;
+    const shifted = bars.map((_,i) => bars[(i+offset)%bars.length]);
+    out.textContent = shifted.map(h => '█'.repeat(h) + '░'.repeat(8-h)).join(' ');
+    offset = (offset+1)%bars.length;
+  }, 200);
+</script>

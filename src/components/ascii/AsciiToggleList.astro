@@ -1,0 +1,26 @@
+---
+// Checklist of items you can toggle.
+interface Props {
+  items?: string[];
+}
+const { items = ['write post','add component','ship','share'] } = Astro.props;
+const id = `list-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <div class="items"></div>
+</div>
+<script define:vars={{ id, items }}>
+  const root = document.getElementById(id);
+  const box = root.querySelector('.items');
+  items.forEach(text => {
+    const row = document.createElement('div');
+    row.style.cssText = 'cursor:pointer;padding:0.15rem 0;';
+    row.innerHTML = '<span class="box">□</span> ' + text;
+    row.onclick = () => {
+      const on = row.querySelector('.box').textContent === '■';
+      row.querySelector('.box').textContent = on ? '□' : '■';
+      row.style.color = on ? '#f1efe8' : '#ffb800';
+    };
+    box.appendChild(row);
+  });
+</script>
