@@ -1,0 +1,50 @@
+---
+// src/components/ascii/AsciiBars.astro
+// Interactive character bars. Great for metrics like the Postgres partitions post.
+---
+interface Props {
+  labels?: string[];
+  max?: number;
+  initial?: number;
+  unit?: string;
+}
+const { 
+  labels = ['W1','W2','W3','W4','Current'], 
+  max = 200000, 
+  initial = 147000,
+  unit = 'rows'
+} = Astro.props;
+const id = `bars-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace; color:#f1efe8; border:1px solid #35342f; padding:1rem; background:#050505; aspect-ratio:16/7;">
+  <div class="bars" style="font-size:0.95rem; letter-spacing:0.04em;"></div>
+  <div style="margin-top:0.75rem; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+    <label>{unit}: <input type="range" min="0" max={max} value={initial} style="accent-color:#ffb800;"></label>
+    <span class="value">{initial.toLocaleString()}</span>
+  </div>
+</div>
+
+<script define:vars={{ labels, max, unit, id }}>
+  const root = document.getElementById(id);
+  if (!root) return;
+  const barsEl = root.querySelector('.bars');
+  const slider = root.querySelector('input');
+  const valueEl = root.querySelector('.value');
+
+  function render(total) {
+    const per = Math.floor(total / labels.length);
+    barsEl.innerHTML = labels.map((lab, i) => {
+      const scale = i === labels.length - 1 ? 1.25 : 1;
+      const filled = Math.min(36, Math.round((per * scale) / (max / 36)));
+      const bar = '█'.repeat(filled) + '░'.repeat(36 - filled);
+      return `<div>${lab.padEnd(12)} ${bar} ${(per * scale / 1000).toFixed(0)}k</div>`;
+    }).join('');
+  }
+
+  slider.oninput = (e) => {
+    const v = Number(e.target.value);
+    valueEl.textContent = v.toLocaleString();
+    render(v);
+  };
+  render(Number(slider.value));
+</script>

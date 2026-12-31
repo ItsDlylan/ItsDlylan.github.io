@@ -1,0 +1,48 @@
+---
+// src/components/ascii/AsciiTyper.astro
+// Configurable terminal typer.
+interface Props {
+  lines?: string[];
+  speed?: number;
+  title?: string;
+}
+const { lines = ['> ready'], speed = 40, title = 'TERMINAL' } = Astro.props;
+const id = `typer-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:0.8rem;background:#050505;aspect-ratio:16/5;">
+  <div style="color:#ffb800;font-size:0.85em;margin-bottom:0.3rem;">┌─ {title} ─┐</div>
+  <div class="out" style="white-space:pre;min-height:3rem;"><span class="cur" style="display:inline-block;width:0.55em;background:#ffb800;animation:blink 1s step-end infinite;"></span></div>
+  <div style="margin-top:0.5rem;display:flex;gap:0.4rem;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;touch-action:manipulation;">▶</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;touch-action:manipulation;">⏸</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.25rem 0.6rem;font-family:inherit;touch-action:manipulation;">↺</button>
+  </div>
+</div>
+<style>@keyframes blink{50%{opacity:0}}</style>
+<script define:vars={{ lines, speed, id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const [play, pause, reset] = root.querySelectorAll('button');
+  let li = 0, ci = 0, timer = null;
+  let visible = true;
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (!visible && timer) clearInterval(timer);
+  }, {threshold:0.1}).observe(root);
+  function type() {
+    if (!visible || li >= lines.length) return;
+    const line = lines[li];
+    if (ci < line.length) {
+      const clean = out.innerHTML.replace(/<span class="cur"[^>]*><\/span>$/, '');
+      out.innerHTML = clean + line[ci] + '<span class="cur" style="display:inline-block;width:0.55em;background:#ffb800;animation:blink 1s step-end infinite;"></span>';
+      ci++;
+    } else {
+      out.innerHTML = out.innerHTML.replace(/<span class="cur"[^>]*><\/span>$/, '') + '\n<span class="cur" style="display:inline-block;width:0.55em;background:#ffb800;animation:blink 1s step-end infinite;"></span>';
+      li++; ci = 0;
+      if (li >= lines.length) clearInterval(timer);
+    }
+  }
+  play.onclick = () => { clearInterval(timer); timer = setInterval(type, speed); };
+  pause.onclick = () => clearInterval(timer);
+  reset.onclick = () => { clearInterval(timer); li=0; ci=0; out.innerHTML = '<span class="cur" style="display:inline-block;width:0.55em;background:#ffb800;animation:blink 1s step-end infinite;"></span>'; };
+</script>

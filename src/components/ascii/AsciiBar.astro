@@ -1,0 +1,44 @@
+---
+// src/components/ascii/AsciiBar.astro
+// Highly reusable bar. style: 'block' | 'shade' | 'dot'
+interface Props {
+  value?: number;
+  max?: number;
+  label?: string;
+  style?: 'block' | 'shade' | 'dot';
+  width?: number;
+}
+const { value = 50, max = 100, label = '', style = 'block', width = 30 } = Astro.props;
+const id = `bar-${Math.random().toString(36).slice(2,7)}`;
+const chars = style === 'shade' ? ['░','▒','▓','█'] : style === 'dot' ? ['·','•','●'] : ['░','█'];
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;">
+  <div class="out" style="white-space:pre;"></div>
+  <input type="range" min="0" max={max} value={value} style="width:100%;max-width:20rem;accent-color:#ffb800;margin-top:0.4rem;">
+  {label && <span class="lbl" style="margin-left:0.5rem;color:#a19e94;">{label}</span>}
+</div>
+<script define:vars={{ id, chars, width, label }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const slider = root.querySelector('input');
+  const lbl = root.querySelector('.lbl');
+  function render(v) {
+    const pct = v / Number(slider.max);
+    const filled = Math.round(pct * width);
+    let bar = '';
+    if (chars.length === 2) {
+      bar = chars[1].repeat(filled) + chars[0].repeat(width - filled);
+    } else {
+      const step = 1 / (chars.length - 1);
+      for (let i = 0; i < width; i++) {
+        const local = Math.max(0, Math.min(1, (pct * width - i)));
+        const idx = Math.min(chars.length - 1, Math.floor(local / step));
+        bar += chars[idx];
+      }
+    }
+    out.textContent = bar + ' ' + v + (label ? ' ' + label : '');
+    if (lbl) lbl.textContent = label;
+  }
+  slider.oninput = () => render(+slider.value);
+  render(+slider.value);
+</script>

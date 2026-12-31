@@ -1,0 +1,58 @@
+---
+// src/components/ascii/AsciiTerminal.astro
+// Usage: import AsciiTerminal from '../components/ascii/AsciiTerminal.astro';
+// <AsciiTerminal lines={['> npm run ship', '> building...', '> ready']} title="SHIP" />
+---
+interface Props {
+  lines?: string[];
+  title?: string;
+}
+const { lines = ['> ready'], title = 'TERMINAL' } = Astro.props;
+const id = `term-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="ascii-terminal" id={id} style="aspect-ratio: 16/6; border: 1px solid #35342f; padding: 1rem; background:#050505; font-family: 'Geist Mono', monospace; color:#f1efe8; white-space:pre; overflow:auto;">
+  <div class="header" style="color:#ffb800; margin-bottom:0.5rem;">┌─ {title} ─┐</div>
+  <div class="output"><span class="cursor" style="display:inline-block;width:0.6em;background:#ffb800;animation:blink 1s step-end infinite;"></span></div>
+  <div class="controls" style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">▶</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">⏸</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">↺</button>
+  </div>
+</div>
+
+<style>
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+
+<script define:vars={{ lines, id }}>
+  const root = document.getElementById(id);
+  if (!root) return;
+  const output = root.querySelector('.output');
+  const [play, pause, reset] = root.querySelectorAll('button');
+  let lineIdx = 0, charIdx = 0, timer = null, speed = 45;
+  let visible = true;
+
+  const obs = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (!visible && timer) clearInterval(timer);
+  }, { threshold: 0.15 });
+  obs.observe(root);
+
+  function type() {
+    if (!visible || lineIdx >= lines.length) return;
+    const line = lines[lineIdx];
+    if (charIdx < line.length) {
+      const clean = output.innerHTML.replace(/<span class="cursor"[^>]*><\/span>$/, '');
+      output.innerHTML = clean + line[charIdx] + '<span class="cursor" style="display:inline-block;width:0.6em;background:#ffb800;animation:blink 1s step-end infinite;"></span>';
+      charIdx++;
+    } else {
+      output.innerHTML = output.innerHTML.replace(/<span class="cursor"[^>]*><\/span>$/, '') + '\n<span class="cursor" style="display:inline-block;width:0.6em;background:#ffb800;animation:blink 1s step-end infinite;"></span>';
+      lineIdx++; charIdx = 0;
+      if (lineIdx >= lines.length) clearInterval(timer);
+    }
+  }
+
+  play.onclick = () => { if (timer) clearInterval(timer); timer = setInterval(type, speed); };
+  pause.onclick = () => clearInterval(timer);
+  reset.onclick = () => { clearInterval(timer); lineIdx = 0; charIdx = 0; output.innerHTML = '<span class="cursor" style="display:inline-block;width:0.6em;background:#ffb800;animation:blink 1s step-end infinite;"></span>'; };
+</script>
