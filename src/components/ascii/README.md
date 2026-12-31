@@ -40,6 +40,19 @@ Drop-in Astro components for interactive ASCII-themed visuals in blog posts.
 - **AsciiRandomizer.astro** — Click to randomize a pattern.
 - **AsciiProgressSteps.astro** — Horizontal progress steps.
 
+## Domain-specific (high probability)
+
+- **AsciiInventoryGrid.astro** — Clickable TCG inventory / stock grid.
+- **AsciiShowSchedule.astro** — Show / booth schedule you can mark done.
+- **AsciiProfitWaterfall.astro** — Multi-step buy → fees → sell → net waterfall.
+- **AsciiWorktreeIsolation.astro** — Spawn isolated worktrees / sandboxes.
+- **AsciiAgentMessageFlow.astro** — Agent-to-agent message flow.
+- **AsciiVideoTimeline.astro** — Clip stack / timeline (Takt-style).
+- **AsciiPartitionTimeline.astro** — Weekly partitions filling over time.
+- **AsciiTerminalTabs.astro** — Multi-pane terminal tabs.
+- **AsciiContentPipeline.astro** — draft → card → ship → posted pipeline.
+- **AsciiGoalProgress.astro** — Progress toward a numeric goal (followers, capital, etc.).
+
 ## Gallery
 
 See `gallery.html` in this folder for a self-contained page with live examples of many components and variations. Open it in a browser or copy the HTML blocks into a Markdown post.
