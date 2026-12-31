@@ -1,0 +1,20 @@
+---
+// Mini sparkline from an array of numbers.
+interface Props {
+  values?: number[];
+  width?: number;
+}
+const { values = [3,5,2,8,6,9,4,7,5], width = 32 } = Astro.props;
+const id = `spark-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;">
+  <pre class="out" style="margin:0;white-space:pre;"></pre>
+</div>
+<script define:vars={{ id, values, width }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const max = Math.max(...values, 1);
+  const chars = ['▁','▂','▃','▄','▅','▆','▇','█'];
+  const bar = values.map(v => chars[Math.min(7, Math.round((v/max)*7))]).join('');
+  out.textContent = bar.padEnd(width, '▁');
+</script>

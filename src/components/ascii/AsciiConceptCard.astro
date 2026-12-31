@@ -1,0 +1,21 @@
+---
+// Flip or reveal a concept card.
+interface Props {
+  front?: string;
+  back?: string;
+}
+const { front = 'ISOLATION', back = 'agents cannot clobber each other’s files' } = Astro.props;
+const id = `card-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;cursor:pointer;text-align:center;">
+  <pre class="face" style="margin:0;">{front}</pre>
+</div>
+<script define:vars={{ id, front, back }}>
+  const root = document.getElementById(id);
+  const face = root.querySelector('.face');
+  let flipped = false;
+  root.onclick = () => {
+    flipped = !flipped;
+    face.textContent = flipped ? back : front;
+  };
+</script>

@@ -1,0 +1,14 @@
+---
+// Simple character heatmap.
+const id = `heat-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#ffb800;">
+  <pre class="out" style="margin:0;white-space:pre;"></pre>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const shades = ['░','▒','▓','█'];
+  let grid = Array(4).fill(0).map(() => Array(12).fill(0).map(() => Math.floor(Math.random()*4)));
+  out.textContent = grid.map(row => row.map(v => shades[v]).join('')).join('\n');
+</script>

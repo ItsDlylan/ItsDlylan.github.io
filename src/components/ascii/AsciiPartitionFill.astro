@@ -1,0 +1,19 @@
+---
+// Visual of partitions filling up.
+const id = `part-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <pre class="out" style="margin:0;"></pre>
+  <input type="range" min="0" max="100" value="40" style="width:100%;max-width:18rem;accent-color:#ffb800;margin-top:0.5rem;">
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const slider = root.querySelector('input');
+  function render(v) {
+    const filled = Math.round(v/5);
+    out.textContent = 'W1 ' + '█'.repeat(filled) + '░'.repeat(20-filled) + '  ' + v + '%';
+  }
+  slider.oninput = () => render(+slider.value);
+  render(40);
+</script>
