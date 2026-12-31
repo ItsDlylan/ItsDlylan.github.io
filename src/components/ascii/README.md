@@ -29,6 +29,16 @@ Drop-in Astro components for interactive ASCII-themed visuals in blog posts.
 - **AsciiTypewriterChoices.astro** — Types text then shows choices.
 - **AsciiConceptCard.astro** — Click-to-flip concept card.
 - **AsciiPartitionFill.astro** — Slider that fills a partition bar.
+- **AsciiProgressRing.astro** — Character progress ring.
+- **AsciiRadar.astro** — Shifting radar-style bars.
+- **AsciiToggleList.astro** — Clickable checklist.
+- **AsciiMarquee.astro** — Scrolling text marquee.
+- **AsciiStatusLights.astro** — Cycling status indicators.
+- **AsciiSliderMeter.astro** — Labeled meter with slider.
+- **AsciiBlinkText.astro** — Blinking accent text.
+- **AsciiStepCounter.astro** — Advancing step list.
+- **AsciiRandomizer.astro** — Click to randomize a pattern.
+- **AsciiProgressSteps.astro** — Horizontal progress steps.
 
 ## Gallery
 
