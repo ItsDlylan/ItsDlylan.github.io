@@ -1,0 +1,28 @@
+---
+// src/components/ascii/AsciiTripProgress.astro
+// Route 66 towns lighting up as posts ship.
+---
+const towns = ['Las Vegas','Boulder City','Kingman','Flagstaff','Joplin','Springfield','Chicago'];
+const id = `trip-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;aspect-ratio:16/4;">
+  <pre class="road" style="margin:0;white-space:pre;font-size:0.9rem;"></pre>
+  <div style="margin-top:0.6rem;display:flex;gap:0.5rem;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Ship next</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Reset</button>
+  </div>
+</div>
+<script define:vars={{ towns, id }}>
+  const root = document.getElementById(id);
+  const road = root.querySelector('.road');
+  const [next, reset] = root.querySelectorAll('button');
+  let shipped = 1;
+  function render() {
+    road.innerHTML = towns.map((t,i) => 
+      `<span style="color:${i < shipped ? '#ffb800' : '#a19e94'}">${t}</span>`
+    ).join(' ── ');
+  }
+  next.onclick = () => { if (shipped < towns.length) shipped++; render(); };
+  reset.onclick = () => { shipped = 1; render(); };
+  render();
+</script>

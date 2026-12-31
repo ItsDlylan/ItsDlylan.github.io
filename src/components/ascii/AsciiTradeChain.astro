@@ -1,0 +1,25 @@
+---
+// src/components/ascii/AsciiTradeChain.astro
+// Expandable origin → sale trail for trade-chains style posts.
+---
+const id = `chain-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;aspect-ratio:16/5;">
+  <pre class="out" style="margin:0;white-space:pre-wrap;"></pre>
+  <div style="margin-top:0.6rem;display:flex;gap:0.5rem;">
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Expand trail</button>
+    <button style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Reset</button>
+  </div>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const out = root.querySelector('.out');
+  const [expand, reset] = root.querySelectorAll('button');
+  const short = 'Charizard (raw) ← collection buy $40\n→ trade for 2x Pikachu\n→ sale $120 (profit split)';
+  const full = 'Full trail:\ncollection buy → trade A → trade B → eBay sale\nrefund path shown separately';
+  let expanded = false;
+  function render() { out.textContent = expanded ? full : short; }
+  expand.onclick = () => { expanded = true; render(); };
+  reset.onclick = () => { expanded = false; render(); };
+  render();
+</script>

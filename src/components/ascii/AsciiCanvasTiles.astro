@@ -1,0 +1,28 @@
+---
+// src/components/ascii/AsciiCanvasTiles.astro
+// Mini AgentCanvas / Urðr tile spawn.
+---
+const id = `canvas-${Math.random().toString(36).slice(2,7)}`;
+---
+<div id={id} style="font-family:'Geist Mono',monospace;color:#f1efe8;border:1px solid #35342f;padding:1rem;background:#050505;">
+  <div class="grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.3rem;min-height:4rem;"></div>
+  <div style="margin-top:0.6rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+    <button data-type="TERM" style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Spawn Terminal</button>
+    <button data-type="BROWSER" style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Spawn Browser</button>
+    <button data-type="CLEAR" style="background:#111;color:#f1efe8;border:1px solid #6b695f;padding:0.3rem 0.7rem;font-family:inherit;touch-action:manipulation;">Clear</button>
+  </div>
+</div>
+<script define:vars={{ id }}>
+  const root = document.getElementById(id);
+  const grid = root.querySelector('.grid');
+  root.querySelectorAll('button').forEach(b => {
+    b.onclick = () => {
+      if (b.dataset.type === 'CLEAR') { grid.innerHTML = ''; return; }
+      const t = document.createElement('div');
+      t.style.cssText = 'border:1px solid #6b695f;padding:0.4rem;text-align:center;cursor:pointer;';
+      t.textContent = b.dataset.type;
+      t.onclick = () => t.style.background = t.style.background ? '' : '#1a1500';
+      grid.appendChild(t);
+    };
+  });
+</script>
