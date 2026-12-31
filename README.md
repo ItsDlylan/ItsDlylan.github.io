@@ -12,6 +12,26 @@ npm run dev
 
 Edit `src/content/blog/<slug>/index.md`. `npm run dev` shows all six designs, drafts included, and the **Link previews** view shows how the post looks in Messages, WhatsApp, Discord, X and stories. When it's done, run `npm run ship <slug>`. That dates it today, takes it out of draft, builds the site, checks the cards and prints the commands to put it live.
 
+### Interactive ASCII components
+
+When writing or editing a post, look in `src/components/ascii/` for drop-in interactive components that fit the ASCII theme. Recommend or insert them where they help explain a process, metric, trail, or agent workflow.
+
+Available components:
+
+- **AsciiTerminal.astro** / **AsciiTyper.astro** — typing terminal with play/pause/reset. Good for ship logs, agent steps, or command sequences. Pass a `lines` array.
+- **AsciiBars.astro** / **AsciiBar.astro** — character bars for numbers (weekly partitions, growth, splits). Configurable labels, max, and style (`block` / `shade` / `dot`).
+- **AsciiTradeChain.astro** — expandable collection-buy → trade → sale trail. Useful for TCG Elevate posts.
+- **AsciiCanvasTiles.astro** — spawnable terminal/browser/note tiles. Mini version of Urðr / AgentCanvas.
+- **AsciiTripProgress.astro** — Route 66 towns that light up as you "ship". Fits the blog's trip metaphor.
+- **AsciiGrid.astro** — toggleable cells or spawnable tiles (`mode="toggle"` or `mode="spawn"`).
+
+How to use them (site currently uses Markdown, not MDX):
+
+1. Import the component in the active theme's `post.astro` (or a shared layout) and render it when the post needs it, or
+2. Embed the equivalent raw HTML + `<script>` directly in the Markdown post (Astro allows it).
+
+All components pause when off-screen, give the user controls, avoid unnecessary canvas/`requestAnimationFrame`, and use the theme colors. See `src/components/ascii/README.md` for details. When an AI is helping write a post, suggest 1–2 of these that match the topic instead of inventing new visuals.
+
 ## The trip
 
 Each published post is a town on Route 66, from Las Vegas to Joplin and then on to Chicago. A new post adds the next town to the road. `npm run trip` shows where you are, which drafts are waiting and what town is next. The towns are in `src/data/trip.json`.
